@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tm1-bonsai</title>
+<link rel='icon' type='image/svg+xml' href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>tm1-bonsai</title><g transform="translate(-9.38 -4.7) scale(1.065)"><path d="M128 200V68M128 176v-8a24 24 0 0 0 -24 -24h-12M128 188v-4a24 24 0 0 1 24 -24h16" fill="none" stroke="%2316241D" stroke-width="20.8" stroke-linecap="round"/><path d="M86.92 30.49L120.2 11.29A15.6 15.6 0 0 1 135.8 11.29L169.08 30.49A15.6 15.6 0 0 1 169.08 57.51L135.8 76.71A15.6 15.6 0 0 1 120.2 76.71L86.92 57.51A15.6 15.6 0 0 1 86.92 30.49z" fill="%2357A873"/><path d="M74.04 152.31L40.76 133.11A15.6 15.6 0 0 1 32.96 119.6L32.96 81.2A15.6 15.6 0 0 1 56.36 67.69L89.64 86.89A15.6 15.6 0 0 1 97.44 100.4L97.44 138.8A15.6 15.6 0 0 1 74.04 152.31z" fill="%232E7D4F"/><path d="M168.36 106.89L201.64 87.69A15.6 15.6 0 0 1 225.04 101.2L225.04 139.6A15.6 15.6 0 0 1 217.24 153.11L183.96 172.31A15.6 15.6 0 0 1 160.56 158.8L160.56 120.4A15.6 15.6 0 0 1 168.36 106.89z" fill="%232E7D4F" fill-rule="evenodd"/><path d="M76 196L180 196A4 4 0 0 1 183.79 201.26L171.79 237.26A4 4 0 0 1 168 240L88 240A4 4 0 0 1 84.21 237.26L72.21 201.26A4 4 0 0 1 76 196z" fill="%23C8452B"/></g></svg>'>
+<meta name="theme-color" content="#16241D">
+<style>
+  :root {
+    --bg: #F3F5EF; --card: #fff; --ink: #16241D; --muted: #4A5A51; --line: #DDE3DA;
+    --accent: #2E7D4F; --accent-soft: #DCEFE2; --warn: #b45309; --warn-soft: #fef3c7;
+    --bad: #C8452B; --bad-soft: #F9E3DD; --good: #2E7D4F; --good-soft: #DCEFE2; --head: #16241D;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }  /* else .grid2 and the like show hidden blocks */
+  body { font: 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: var(--ink); background: var(--bg); }
+  header { background: var(--head); color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+  header h1 svg { height: 30px; display: block; }
+  header .sub { color: #B9C4BD; font-size: 13px; }
+  header .spacer { flex: 1; }
+  header .sub:last-child { white-space: nowrap; }
+  header code { color: #F3F5EF; background: #2A3B32; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+  main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(380px, 1fr); gap: 16px; padding: 16px 24px 32px; max-width: 1600px; margin: 0 auto; }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  /* steps and run stay in view while browsing the model on the left */
+  .col.side { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; }
+  #elements input.ren { border-color: transparent; background: transparent; }
+  #elements input.ren::placeholder { color: transparent; }
+  #elements tr:hover input.ren, #elements input.ren:focus, #elements input.ren:not(:placeholder-shown) { border-color: #C9D3C6; background: #fff; }
+  #elements tr:hover input.ren::placeholder, #elements input.ren:focus::placeholder { color: #9AA79F; }
+  .toast button { color: #6FCB8B; margin-left: 10px; }
+  .toast.on.act { pointer-events: auto; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  @font-face { font-family: "Space Grotesk"; src: url(SpaceGrotesk-Bold.woff) format("woff"); font-weight: 700; }
+  h2 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; letter-spacing: -.01em; }
+  h2 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  h2 .no { background: var(--accent); color: #fff; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  h2 .right { margin-left: auto; font-weight: 400; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; }
+  h3 { font-size: 13px; margin: 14px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  label.f { display: block; font-size: 12px; color: var(--muted); }
+  label.f > input, label.f > textarea, label.f > select { display: block; margin-top: 3px; }
+  input[type=text], input[type=number], textarea, select { font: inherit; color: var(--ink); border: 1px solid #C9D3C6; border-radius: 6px; padding: 6px 8px; background: #fff; width: 100%; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  button { font: inherit; cursor: pointer; border: 1px solid #C9D3C6; background: #fff; color: var(--ink); border-radius: 6px; padding: 6px 12px; }
+  button:hover { background: #F3F5EF; border-color: #9AA79F; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover { background: #256640; }
+  button.big { padding: 10px 20px; font-size: 15px; }
+  button.danger { color: var(--bad); }
+  button.link { border: 0; background: none; color: var(--accent); padding: 2px 4px; }
+  button.link:hover { text-decoration: underline; }
+  button:disabled { opacity: .45; cursor: default; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .kpis.three { grid-template-columns: repeat(3, 1fr); }
+  .kpi { background: #F3F5EF; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .kpi b { display: block; font-size: 17px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 12px; color: var(--muted); }
+  .kpi .delta { font-size: 12px; color: var(--good); font-weight: 600; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 6px 10px; color: var(--muted); }
+  .tabs button.on { border-bottom-color: var(--accent); color: var(--ink); font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #E7ECE4; white-space: nowrap; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; position: sticky; top: 0; background: #fff; }
+  th.sort { cursor: pointer; user-select: none; }
+  th.sort:hover { color: var(--ink); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.act { text-align: right; }
+  tbody tr:hover { background: #F3F5EF; }
+  tr.sel { background: var(--accent-soft) !important; }
+  .scroll { max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .bar { height: 6px; background: var(--accent-soft); border-radius: 3px; min-width: 2px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 3px; }
+  .pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; background: #E7ECE4; color: #4A5A51; margin-right: 3px; }
+  .note { border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 13px; }
+  .note.warn { background: var(--warn-soft); color: #78350f; }
+  .note.bad { background: var(--bad-soft); color: #7A2414; white-space: pre-wrap; }
+  .note.good { background: var(--good-soft); color: #1F5937; }
+  .note.info { background: #E7ECE4; color: #16241D; }
+  /* a long list scrolls on its own, so the run card below stays in reach on a laptop screen */
+  ol#steps { list-style: none; padding: 0; margin: 0; counter-reset: s; max-height: max(180px, 100vh - 420px); overflow: auto; }
+  ol#steps li { counter-increment: s; display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; background: #FAFBF8; }
+  ol#steps li::before { content: counter(s); background: #DDE3DA; color: #16241D; border-radius: 50%; min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+  ol#steps li .what { flex: 1; min-width: 0; }
+  ol#steps li[data-i] { cursor: pointer; }
+  #elements input[type=text] { padding: 2px 6px; }
+  #elements tr.ticked { background: #FBEDE8; }
+  #elements tr.ticked td:nth-child(2) { font-weight: 600; }
+  #elements tr.renamed td:nth-child(2) { color: #2E7D4F; }
+  ol#steps li.has-error { border-color: var(--bad); }
+  .issue { font-size: 12px; margin-top: 2px; }
+  .issue.error { color: var(--bad); }
+  .issue.warning { color: #92400e; }
+  ol#steps li[data-i]:hover { border-color: var(--accent); background: #fff; }
+  ol#steps li .what b { display: block; }
+  ol#steps li .what .small { overflow: hidden; text-overflow: ellipsis; }
+  ol#steps li.empty { justify-content: center; color: var(--muted); background: none; border-style: dashed; }
+  ol#steps li.empty::before { display: none; }
+  .tag { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+  .t-del { background: var(--bad-soft); color: var(--bad); }
+  .t-anon { background: #16241D; color: #F3F5EF; }
+  .t-data { background: #DCEFE2; color: #2E7D4F; }
+  .t-misc { background: #E7ECE4; color: #16241D; }
+  pre { background: #16241D; color: #F3F5EF; padding: 10px 12px; border-radius: 8px; max-height: 300px; overflow: auto; margin: 10px 0 0; font-size: 12px; white-space: pre-wrap; }
+  textarea { font: 12px "JetBrains Mono", ui-monospace, monospace; }
+  dialog { border: 0; border-radius: 12px; padding: 0; width: min(680px, 94vw); max-height: 90vh; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(15,23,42,.45); }
+  dialog form { padding: 18px 20px; }
+  dialog h2 { margin-bottom: 4px; }
+  dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .preview { white-space: pre-wrap; font: 12px "JetBrains Mono", ui-monospace, monospace; background: #F3F5EF; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin-top: 6px; max-height: 120px; overflow: auto; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #fff; border-right-color: transparent; border-radius: 50%; animation: r .8s linear infinite; vertical-align: -2px; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--head); color: #fff; padding: 8px 16px; border-radius: 8px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  .views { display: flex; gap: 4px; }
+  .views button { white-space: nowrap; background: transparent; border-color: #4A5A51; color: #B9C4BD; padding: 4px 10px; }
+  .views button.on { background: #6FCB8B; border-color: #6FCB8B; color: var(--head); font-weight: 600; }
+  main.one { grid-template-columns: minmax(0, 1fr); max-width: 1300px; }
+  .st { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+  .st-added { background: var(--good-soft); color: var(--good); }
+  .st-removed { background: var(--bad-soft); color: var(--bad); }
+  .st-changed, .st-cells { background: #E7ECE4; color: #16241D; }
+  .st-other { background: var(--warn-soft); color: var(--warn); }
+  #cmp-tables tbody tr { cursor: pointer; }
+  pre .d-add { color: #6FCB8B; } pre .d-del { color: #F0705A; } pre .d-hunk { color: #B5E6C3; }
+  .names { white-space: normal; font: 12px "JetBrains Mono", ui-monospace, monospace; }
+  .lost { color: var(--bad); text-decoration: line-through; } .won { color: var(--good); font-weight: 600; }
+  .neg { color: var(--bad); } .pos { color: var(--good); } .hit { font-weight: 600; }
+  .summary { margin: 4px 0 10px; }
+  /* until a model is read, only section 1 can do anything */
+  body:not(.ready) #build .needs-model { opacity: .45; pointer-events: none; }
+  #starthint { margin-top: 10px; }
+  body.ready #starthint { display: none; }
+  @media (max-width: 1400px) { header .sub.tagline { display: none; } }
+  /* the left column is narrow between these widths: six figures as two rows of three */
+  @media (min-width: 1001px) and (max-width: 1399px) { #kpis { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } .col.side { position: static; max-height: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1018 256" role="img"><title>tm1-bonsai</title><g transform="translate(-32 0)"><path d="M128 200V68M128 176v-8a24 24 0 0 0 -24 -24h-12M128 188v-4a24 24 0 0 1 24 -24h16" fill="none" stroke="#F3F5EF" stroke-width="16" stroke-linecap="round"/><path d="M88.22 32.74L121.5 13.54A13 13 0 0 1 134.5 13.54L167.78 32.74A13 13 0 0 1 167.78 55.26L134.5 74.46A13 13 0 0 1 121.5 74.46L88.22 55.26A13 13 0 0 1 88.22 32.74z" fill="#B5E6C3"/><path d="M75.34 150.06L42.06 130.86A13 13 0 0 1 35.56 119.6L35.56 81.2A13 13 0 0 1 55.06 69.94L88.34 89.14A13 13 0 0 1 94.84 100.4L94.84 138.8A13 13 0 0 1 75.34 150.06z" fill="#6FCB8B"/><path d="M169.66 109.14L202.94 89.94A13 13 0 0 1 222.44 101.2L222.44 139.6A13 13 0 0 1 215.94 150.86L182.66 170.06A13 13 0 0 1 163.16 158.8L163.16 120.4A13 13 0 0 1 169.66 109.14zM174.8 136.68a6.4 6.4 0 1 0 12.8 0a6.4 6.4 0 1 0 -12.8 0zM186.4 130a6.4 6.4 0 1 0 12.8 0a6.4 6.4 0 1 0 -12.8 0zM198 123.32a6.4 6.4 0 1 0 12.8 0a6.4 6.4 0 1 0 -12.8 0z" fill="#6FCB8B" fill-rule="evenodd"/><path d="M76 196L180 196A4 4 0 0 1 183.79 201.26L171.79 237.26A4 4 0 0 1 168 240L88 240A4 4 0 0 1 84.21 237.26L72.21 201.26A4 4 0 0 1 76 196z" fill="#F0705A"/></g><path d="M271.2 180Q264.4 180 260.4 176Q256.4 172 256.4 165.1V119.1H236.1V106.1H256.4V81.6H271.8V106.1H294V119.1H271.8V162.5Q271.8 167 276.1 167H291.5V180ZM307.6 180V106.1H322.8V114.7H325.2Q327.2 110.9 331.9 107.9Q336.5 104.8 344.5 104.8Q352.8 104.8 357.8 108.2Q362.9 111.7 365.4 116.9H367.7Q370.3 111.7 375.2 108.3Q380.1 104.8 389.1 104.8Q396.2 104.8 401.8 107.8Q407.4 110.8 410.7 116.5Q414 122.3 414 130.7V180H398.5V131.9Q398.5 125.2 394.8 121.5Q391.1 117.9 384.4 117.9Q377.2 117.9 372.9 122.5Q368.5 127.2 368.5 135.9V180H353.1V131.9Q353.1 125.2 349.4 121.5Q345.7 117.9 339 117.9Q331.8 117.9 327.4 122.5Q323.1 127.2 323.1 135.9V180ZM458.8 180V86.2H456.4L439.2 121.5H422.5L445.7 75H474.6V180Z" fill="#F3F5EF"/><path d="M492 148.6V134.6H536.4V148.6Z" fill="#F0705A"/><path d="M598.2 182.1Q588.1 182.1 582.7 178.6Q577.3 175.2 574.8 171H572.1V180H553.5V75H572.4V114.2H575.1Q576.7 111.5 579.5 109.1Q582.2 106.7 586.8 105.1Q591.4 103.5 598.2 103.5Q607.2 103.5 614.8 107.9Q622.5 112.4 627.1 120.9Q631.8 129.4 631.8 141.6V144Q631.8 156.2 627.1 164.7Q622.5 173.2 614.8 177.7Q607.2 182.1 598.2 182.1ZM592.5 165.6Q601.2 165.6 607 160Q612.9 154.3 612.9 143.6V142.1Q612.9 131.2 607.1 125.6Q601.3 120 592.5 120Q583.8 120 577.9 125.6Q572.1 131.2 572.1 142.1V143.6Q572.1 154.3 577.9 160Q583.8 165.6 592.5 165.6ZM680.1 182.1Q669 182.1 660.1 177.6Q651.3 173.1 646.2 164.6Q641.1 156 641.1 144V141.6Q641.1 129.6 646.2 121Q651.3 112.5 660.1 108Q669 103.5 680.1 103.5Q691.2 103.5 700 108Q708.9 112.5 714 121Q719.1 129.6 719.1 141.6V144Q719.1 156 714 164.6Q708.9 173.1 700 177.6Q691.2 182.1 680.1 182.1ZM680.1 165.3Q688.8 165.3 694.5 159.7Q700.2 154.1 700.2 143.6V142.1Q700.2 131.6 694.5 125.9Q688.9 120.3 680.1 120.3Q671.4 120.3 665.7 125.9Q660 131.6 660 142.1V143.6Q660 154.1 665.7 159.7Q671.4 165.3 680.1 165.3ZM732 180V105.6H750.6V115.4H753.2Q755.1 111.5 760 107.9Q765 104.4 775 104.4Q783.7 104.4 790.2 108.4Q796.8 112.4 800.4 119.3Q804 126.3 804 135.6V180H785.1V137.1Q785.1 128.7 780.9 124.5Q776.8 120.3 769.2 120.3Q760.5 120.3 755.7 126.1Q750.9 131.8 750.9 142.2V180ZM850.8 182.1Q836.2 182.1 826.9 175.8Q817.6 169.5 815.6 157.8L833.1 153.3Q834.1 158.6 836.6 161.6Q839.1 164.6 842.7 165.8Q846.4 167.1 850.8 167.1Q857.4 167.1 860.5 164.8Q863.6 162.4 863.6 159Q863.6 155.6 860.6 153.7Q857.6 151.8 851.1 150.6L846.9 149.8Q839.1 148.3 832.6 145.7Q826.1 143.1 822.2 138.4Q818.4 133.8 818.4 126.5Q818.4 115.4 826.5 109.4Q834.6 103.5 847.8 103.5Q860.2 103.5 868.5 109.1Q876.7 114.6 879.2 123.6L861.7 129Q860.5 123.3 856.8 120.9Q853.1 118.5 847.8 118.5Q842.4 118.5 839.5 120.4Q836.6 122.2 836.6 125.6Q836.6 129.2 839.6 130.9Q842.6 132.6 847.8 133.5L852 134.2Q860.4 135.8 867.2 138.2Q874 140.7 878 145.3Q882 149.8 882 157.7Q882 169.3 873.5 175.7Q865 182.1 850.8 182.1ZM917.1 182.1Q909.1 182.1 902.8 179.3Q896.5 176.6 892.8 171.2Q889.2 165.9 889.2 158.2Q889.2 150.6 892.8 145.4Q896.5 140.2 903 137.6Q909.6 135 918 135H938.4V130.8Q938.4 125.6 935 122.2Q931.8 118.8 924.6 118.8Q917.5 118.8 914 122Q910.6 125.2 909.6 130.3L892.2 124.5Q894 118.8 897.9 114.1Q901.9 109.4 908.6 106.4Q915.2 103.5 924.9 103.5Q939.6 103.5 948.1 110.8Q956.7 118.2 956.7 132.2V159.9Q956.7 164.4 960.9 164.4H966.9V180H954.2Q948.7 180 945.1 177.3Q941.5 174.6 941.5 170.1V169.9H938.7Q938.1 171.8 936 174.7Q933.9 177.6 929.4 179.8Q924.9 182.1 917.1 182.1ZM920.4 166.8Q928.3 166.8 933.3 162.4Q938.4 157.9 938.4 150.6V149.1H919.3Q914.1 149.1 911.1 151.3Q908.1 153.6 908.1 157.7Q908.1 161.7 911.2 164.2Q914.4 166.8 920.4 166.8ZM976.2 180V105.6H995.1V180ZM985.6 96.9Q980.5 96.9 977 93.6Q973.5 90.3 973.5 84.9Q973.5 79.5 977 76.2Q980.5 72.9 985.6 72.9Q990.9 72.9 994.3 76.2Q997.8 79.5 997.8 84.9Q997.8 90.3 994.3 93.6Q990.9 96.9 985.6 96.9Z" fill="#6FCB8B"/></svg></h1>
+  <div class="sub tagline">Your TM1 production model, grown small.</div>
+  <div class="views"><button id="v-build" class="on">Build</button><button id="v-cmp">Compare versions</button></div>
+  <div class="spacer"></div>
+  <div class="sub">Run file <code id="path">…</code> <span id="saved"></span></div>
+</header>
+<div id="error" class="note bad" hidden style="margin: 12px 24px 0"></div>
+<main id="build">
+  <div class="col">
+    <section>
+      <h2><span class="no">1</span> Source and target <span class="right"><button id="s1edit" class="link" hidden>change</button></span></h2>
+      <div id="s1sum" class="small" hidden></div>
+      <div id="s1body">
+      <div class="grid2">
+        <label class="f">Source: <code>data</code> folder of the production copy <input type="text" id="source" placeholder="prod-copy/demo/data"></label>
+        <label class="f">Target: new <code>data</code> folder of the dev environment <input type="text" id="target" placeholder="out/demo_dev/data"></label>
+      </div>
+      <div class="small muted" style="margin-top: 6px">Paths under WSL/Linux, relative to the run file. The source is never changed.</div>
+      <div class="row">
+        <label><input type="checkbox" id="cfgon"> write <b>tm1s.cfg</b> for the dev server</label>
+        <span class="small muted">All chores of the copy are always set inactive.</span>
+      </div>
+      <div id="cfgbox" hidden>
+        <div class="grid3" style="margin-top: 10px">
+          <label class="f">ServerName <input type="text" id="cfg-ServerName" placeholder="demo_dev"></label>
+          <label class="f">PortNumber <input type="text" id="cfg-PortNumber" placeholder="12011"></label>
+          <label class="f">HTTPPortNumber <input type="text" id="cfg-HTTPPortNumber" placeholder="8026"></label>
+        </div>
+        <div class="grid2" style="margin-top: 10px">
+          <label class="f">DataBaseDirectory (Windows path) <input type="text" id="cfg-DataBaseDirectory" placeholder="C:\TM1\demo_dev\data"></label>
+          <label class="f">LoggingDirectory (Windows path) <input type="text" id="cfg-LoggingDirectory" placeholder="C:\TM1\demo_dev\logs"></label>
+        </div>
+        <label class="f" style="margin-top: 10px">More settings, one <code>Name=Value</code> per line, an empty value removes the line
+          <textarea id="cfgextra" rows="3" placeholder="AuditLogOn=F&#10;PerformanceMonitorOn=F"></textarea></label>
+        <div class="small muted">Name, ports and both directories must differ from the source. <code>StartupChores</code> is dropped.</div>
+        <label style="display: block; margin-top: 8px"><input type="checkbox" id="rewrite"> Rewrite paths in processes and cubes from the source's server folder to the dev environment's</label>
+      </div>
+      <label class="f" style="margin-top: 10px">Other folders to rewrite in processes and cubes, one <code>old=new</code> per line (other drives, shares)
+        <textarea id="paths" rows="2" placeholder="D:\TM1Data\prod=D:\TM1Data\dev&#10;\\fileserver\tm1\prod=\\fileserver\tm1\dev"></textarea></label>
+      <div class="row">
+        <button id="save" class="primary">Save and read model</button>
+      </div>
+      <div id="starthint" class="note info">Start here: enter the production copy's <code>data</code> folder and a new target folder, then read the model. Analyzing, steps and the run open once the model is read.</div>
+      </div>
+    </section>
+
+    <section class="needs-model">
+      <h2><span class="no">2</span> Analyze model <span class="right"><button id="refresh" class="link">read again</button></span></h2>
+      <div class="kpis" id="kpis"><div class="kpi"><b>–</b><span>not read yet</span></div></div>
+      <div class="tabs">
+        <button data-tab="dims" class="on">Dimensions</button>
+        <button data-tab="cubes">Cubes</button>
+        <label class="small muted" style="margin: 0 0 4px auto; align-self: center" title="Cubes whose names start with }: security, attributes, settings"><input type="checkbox" id="ctlcubes"> control cubes</label>
+        <input type="text" id="tq" placeholder="Search by name …" style="margin: 0 0 4px 10px; width: 220px">
+      </div>
+      <div class="scroll" id="tab-dims"><table id="dims"></table></div>
+      <div class="scroll" id="tab-cubes" hidden><table id="cubes"></table></div>
+    </section>
+
+    <section id="elsec" class="needs-model">
+      <h2><span class="no">3</span> Elements <span id="dimname" class="muted">– choose a dimension above</span>
+        <span class="right"><button id="act-tree" hidden title="Show the hierarchies of this dimension from their top">Hierarchies …</button>
+        <button id="act-rename" disabled title="Rename elements of this dimension by a list of old and new names">Rename …</button>
+        <button id="act-attr" disabled title="Replace the values of a text attribute of this dimension">Anonymize attribute …</button></span></h2>
+      <input type="text" id="pattern" value="" placeholder="Filter: empty = all · DE = contains DE · C_AT_* = starts with C_AT_ · case ignored" style="width: 100%; margin-top: 4px"
+        title="Text a name contains, or * and ? as in TM1 subsets, e.g. C_AT_*; re: followed by a regular expression over the whole name. A step keeps the filter, so a later run also catches new elements.">
+      <div id="match" class="small muted" style="margin: 6px 0"></div>
+      <div class="row" style="margin: 0 0 6px; align-items: center">
+        <button id="act-delete" class="danger" disabled>Delete …</button>
+        <button id="act-keep" class="danger" disabled>Keep only …</button>
+        <button id="act-anon" disabled>Anonymize …</button>
+        <button id="act-untick" class="link" hidden>untick all</button>
+      </div>
+      <div id="act-on" class="small muted" style="margin-bottom: 8px"></div>
+      <div id="pending" class="note info" hidden></div>
+      <div class="scroll" style="height: 360px"><table id="elements"></table></div>
+    </section>
+  </div>
+
+  <div class="col side">
+    <section class="needs-model">
+      <h2><span class="no">4</span> Steps <span class="right small muted" id="stepcount"></span></h2>
+      <ol id="steps"></ol>
+      <div id="checkmsg"></div>
+      <div class="row">
+        <button id="add-feeders" title="Delete the stored feeders (.feeders) of all cubes; the server rebuilds them at start">+ Remove feeders</button>
+        <button id="add-clients">+ Users …</button>
+        <button id="add-year" title="Keep one year in the time dimensions: those most of whose leaves are named after periods">+ Keep one year …</button>
+        <button id="rawtoggle" class="link">JSON</button>
+      </div>
+      <div id="raw" hidden>
+        <textarea id="rawtext" rows="12" style="margin-top: 8px"></textarea>
+        <div class="row"><button id="rawapply">Apply JSON</button></div>
+      </div>
+    </section>
+
+    <section class="needs-model">
+      <h2><span class="no">5</span> Run</h2>
+      <div class="row" style="margin-top: 0">
+        <button id="run" class="primary big">Build dev environment</button>
+        <label><input type="checkbox" id="replace"> replace existing target</label>
+      </div>
+      <div class="small muted" style="margin-top: 6px">Builds in <code>&lt;target&gt;.partial</code> and swaps only at the end. If a step fails, the last good copy stays.</div>
+      <div id="result"></div>
+      <pre id="log" hidden></pre>
+    </section>
+  </div>
+</main>
+
+<main id="cmp" class="one" hidden>
+  <section>
+    <h2>Compare two versions</h2>
+    <div class="grid2">
+      <label class="f">Version A: <code>data</code> folder, for example a backup <input type="text" id="cmp-a" placeholder="backup/demo/data"></label>
+      <label class="f">Version B: <code>data</code> folder to compare with <input type="text" id="cmp-b" placeholder="prod-copy/demo/data"></label>
+    </div>
+    <div class="small muted" style="margin-top: 6px">Paths under WSL/Linux, relative to the run file. Reads only, no server needed. Files with equal bytes are skipped, cells are matched by element names, so a renamed element shows as removed and added.</div>
+    <div class="row">
+      <button id="cmp-go" class="primary">Compare</button>
+      <button id="cmp-stop" hidden>Stop</button>
+      <button id="cmp-fill" class="link">use source and target of the run file</button>
+    </div>
+    <div id="cmp-progress" class="note info" hidden></div>
+  </section>
+  <section id="cmp-out" hidden>
+    <h2>Differences <span class="right small muted"><label><input type="checkbox" id="cmp-ctl"> show control objects (<code>}</code>…)</label></span></h2>
+    <div class="kpis" id="cmp-kpis"></div>
+    <div class="tabs" id="cmp-tabs">
+      <button data-ct="dims" class="on">Dimensions</button>
+      <button data-ct="cubes">Cubes</button>
+      <button data-ct="rule">Rules</button>
+      <button data-ct="process">Processes</button>
+      <button data-ct="chore">Chores</button>
+      <button data-ct="view">Views</button>
+      <button data-ct="subset">Subsets</button>
+      <button data-ct="other">Other texts</button>
+      <button data-ct="files">Files</button>
+      <input type="text" id="cmp-q" placeholder="Search by name …" style="margin: 0 0 4px auto; width: 220px">
+    </div>
+    <div class="scroll" id="cmp-tables"><table id="cmp-table"></table></div>
+    <div id="cmp-detail"></div>
+  </section>
+</main>
+
+<dialog id="dlg-delete"><form method="dialog">
+  <h2 id="del-title">Delete elements</h2>
+  <div class="muted small" id="del-info"></div>
+  <div id="del-warn"></div>
+  <div class="preview" id="del-preview"></div>
+  <label style="display: block; margin-top: 10px"><input type="checkbox" id="del-force"> delete anyway, even if rules, processes or views name them</label>
+  <label style="display: block; margin-top: 6px"><input type="checkbox" id="del-dimonly"> only in the dimension: fast, the cubes stay as they are. The server does not load their cells, so in memory the cubes are small at once; a cube file shrinks when the server saves that cube after a change. Until then the files keep the deleted data.</label>
+  <div class="buttons"><button value="cancel">Cancel</button><button value="ok" class="primary">Add as step</button></div>
+</form></dialog>
+
+<dialog id="dlg-anon"><form method="dialog">
+  <h2>Anonymize elements</h2>
+  <div class="muted small" id="anon-info"></div>
+  <label class="f" style="margin-top: 10px">New names by pattern, <code>{n:04d}</code> = running number
+    <input type="text" id="anon-pattern" value="CUSTOMER_{n:04d}"></label>
+  <div class="row">
+    <label><input type="checkbox" id="anon-mix" checked> Shuffle order</label>
+    <label class="small muted">Seed <input type="text" id="anon-seed" value="dev" style="width: 110px; display: inline-block"></label>
+    <span class="small muted">Without shuffling, the number gives away the position in the dimension.</span>
+  </div>
+  <div class="preview" id="anon-preview"></div>
+  <h3>Attributes</h3>
+  <div class="small muted">Stored text values are overwritten. <code>{name}</code> = new element name, <code>{n}</code> = number. Empty line = attribute stays.</div>
+  <table id="anon-attrs" style="margin-top: 6px"></table>
+  <div id="anon-warn"></div>
+  <div class="buttons"><button value="cancel">Cancel</button><button value="ok" class="primary">Add as step</button></div>
+</form></dialog>
+
+<dialog id="dlg-attr"><form method="dialog">
+  <h2>Anonymize attribute</h2>
+  <div class="muted small" id="attr-info"></div>
+  <div class="grid2" style="margin-top: 10px">
+    <label class="f">Attribute <select id="attr-name"></select></label>
+    <label class="f">New value, <code>{n}</code> = number per distinct value <input type="text" id="attr-pattern" value="Person {n}"></label>
+  </div>
+  <div class="small muted" style="margin-top: 8px">For people, companies and other free text. Equal values get equal replacements, so groupings by the attribute are kept. The element names stay.</div>
+  <div class="buttons"><button value="cancel">Cancel</button><button value="ok" class="primary">Add as step</button></div>
+</form></dialog>
+
+<dialog id="dlg-rename"><form method="dialog">
+  <h2>Rename elements</h2>
+  <div class="muted small" id="ren-info"></div>
+  <label class="f" style="margin-top: 10px">One <code>old name = new name</code> per line
+    <textarea id="ren-map" rows="8" placeholder="C_DE_0050 = CUSTOMER_DEMO"></textarea></label>
+  <div class="small muted">Rules, processes, views and attributes that point to these elements follow the rename.</div>
+  <div class="buttons"><button value="cancel">Cancel</button><button value="ok" class="primary">Add as step</button></div>
+</form></dialog>
+
+<dialog id="dlg-clients"><form method="dialog">
+  <h2>Users</h2>
+  <div class="muted small">Keep leaves a user as it is, with name, password, private views, subsets and sandboxes. Everybody else is deleted, with group memberships, properties and private folder; the comment author is emptied. Users added to the source later are deleted too. Leftover folders of users that no longer exist go as well.</div>
+  <div id="cl-list" style="margin-top: 10px; max-height: 300px; overflow: auto"></div>
+  <div class="row" style="margin-top: 10px">
+    <label><input type="checkbox" id="cl-force"> Force: also delete users that rules, processes or views name</label>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="cl-boxes"> Delete the sandboxes of the kept users too: they hold names from production</label>
+  </div>
+  <div class="preview" id="cl-preview"></div>
+  <div class="buttons"><button value="cancel">Cancel</button><button value="ok" class="primary">Add as step</button></div>
+</form></dialog>
+
+<dialog id="dlg-cells"><form method="dialog">
+  <h2 id="cells-title">Cells</h2>
+  <div class="tabs" id="cells-mode">
+    <button type="button" data-mode="clear" class="on">Empty cube</button>
+    <button type="button" data-mode="part">Delete cells</button>
+    <button type="button" data-mode="rand">Randomize values</button>
+    <button type="button" data-mode="drop">Delete cube</button>
+    <button type="button" data-mode="feed">Remove feeders</button>
+  </div>
+  <div id="cells-drop" style="margin-top: 10px"><label><input type="checkbox" id="cells-force"> delete anyway, even if rules, processes or views name it</label></div>
+  <div id="cells-filter">
+    <table id="cells-where" style="margin-top: 8px"></table>
+  </div>
+  <div id="cells-rand">
+    <div class="grid2" style="margin-top: 10px">
+      <label class="f">Seed: any word <input type="text" id="cells-seed" value="dev"></label>
+      <label class="f">Spread: how far a number may move <input type="number" id="cells-spread" value="0.3" min="0.01" max="0.99" step="any"></label>
+    </div>
+    <div class="small muted" style="margin-top: 4px">The <b>seed</b> fixes the randomness: the same seed gives the same values on every run, so a rebuilt dev environment keeps its numbers. Another seed, other values. <span id="cells-spread-info"></span></div>
+  </div>
+  <div class="small muted" id="cells-help" style="margin-top: 8px"></div>
+  <div class="buttons"><button value="cancel">Cancel</button><button value="ok" class="primary">Add as step</button></div>
+</form></dialog>
+
+<dialog id="dlg-pick"><form method="dialog">
+  <h2 id="pick-title">Choose elements</h2>
+  <div class="row" style="margin-top: 0">
+    <input type="text" id="pick-q" placeholder="Search by name …" style="flex: 1">
+    <label class="small"><input type="checkbox" id="pick-cons" checked> consolidations</label>
+  </div>
+  <div class="row small" style="margin-top: 6px">
+    <button type="button" class="link" id="pick-all">tick all shown</button>
+    <button type="button" class="link" id="pick-none">untick all</button>
+    <span id="pick-count" class="muted"></span>
+  </div>
+  <div class="scroll" style="max-height: 50vh; margin-top: 6px"><table id="pick-list"></table></div>
+  <div class="small muted" style="margin-top: 6px">A consolidation stands for every element below it.</div>
+  <div class="buttons"><button value="cancel">Cancel</button><button value="ok" class="primary">Use these</button></div>
+</form></dialog>
+
+<dialog id="dlg-year"><form method="dialog">
+  <h2>Keep one year</h2>
+  <div class="muted small">Time dimensions: most of their leaves are named after a period (2026, 2026-01, 20260101, GJ2026). In other dimensions pick the elements yourself. Each ticked one keeps what is named after the year, its leaves named after no period, and the totals above; the rest is deleted with its cells. The step keeps the year, so a later run also keeps new days of it.</div>
+  <label class="small" style="display: block; margin-top: 10px">Year <select id="yr-year"></select></label>
+  <div class="scroll" style="max-height: 300px; margin-top: 6px"><table id="yr-list"></table></div>
+  <div class="row" style="margin-top: 10px"><label><input type="checkbox" id="yr-dimonly" checked> Dimension only: the cubes keep their cells until the server saves them</label></div>
+  <div class="row"><label><input type="checkbox" id="yr-force"> Force: also when processes, rules or views name the other years</label></div>
+  <div class="buttons"><button value="cancel">Cancel</button><button value="ok" class="primary">Add steps</button></div>
+</form></dialog>
+
+<dialog id="dlg-tree"><form method="dialog">
+  <h2 id="tree-title">Below</h2>
+  <label class="small">Hierarchy <select id="tree-hier"></select></label>
+  <div class="small muted">▸ opens what is below a consolidation. A tick here is a tick in the list: the buttons under the filter then act on it. Deleting a consolidation deletes it alone; keeping it keeps everything below it.</div>
+  <div class="row small" style="margin-top: 6px"><button type="button" class="link" id="tree-all">tick all shown</button><button type="button" class="link" id="tree-none">untick all shown</button></div>
+  <div class="scroll" style="max-height: 60vh; margin-top: 6px"><table id="tree"></table></div>
+  <div class="buttons"><button value="ok" class="primary">Done</button></div>
+</form></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let spec = {source: '', target: '', steps: []};
+let current = null, currentEls = [], currentHiers = [], before = null;
+const CFG = ['ServerName', 'PortNumber', 'HTTPPortNumber', 'DataBaseDirectory', 'LoggingDirectory'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = n => n.toLocaleString('en-US');
+const mb = b => (b / 1e6).toLocaleString('en-US', {maximumFractionDigits: 1}) + ' MB';
+
+async function api(path, body) {
+  let r;
+  try { r = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}); }
+  catch (e) { throw new Error('No connection to the background program. Open the page via http://127.0.0.1:8765/ and keep python3 -m tm1files.gui run.json running.'); }
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+
+function show(e) { $('error').hidden = !e; $('error').textContent = e ? e.message || e : ''; }
+let toastTimer;
+function toast(t, undo) {
+  $('toast').textContent = t;
+  if (undo) {
+    const b = document.createElement('button'); b.className = 'link'; b.textContent = 'Undo';
+    b.onclick = () => { undo(); $('toast').classList.remove('on', 'act'); };
+    $('toast').append(b);
+  }
+  $('toast').classList.add('on'); $('toast').classList.toggle('act', !!undo);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on', 'act'), undo ? 6000 : 2200);
+}
+
+// Python's str.format for the parts the patterns use: {n}, {n:04d}, {name}
+function pyfmt(p, n, name) {
+  return p.replace(/\{(n|name)(?::(0?)(\d*)d)?\}/g, (m, k, z, w) => {
+    const v = k === 'n' ? String(n) : name;
+    return w ? v.padStart(+w, z ? '0' : ' ') : v;
+  });
+}
+
+// lines `name = value` as [name, value], lines without a name left out
+const pairs = text => text.split('\n').map(l => [l, l.indexOf('=')]).filter(([, i]) => i > 0).map(([l, i]) => [l.slice(0, i).trim(), l.slice(i + 1).trim()]);
+
+// ---------- 1 source, target, cfg ----------
+function readForm() {
+  spec.source = $('source').value.trim(); spec.target = $('target').value.trim();
+  if ($('cfgon').checked) {
+    const cfg = {};
+    for (const k of CFG) cfg[k] = $('cfg-' + k).value.trim();
+    for (const k of ['PortNumber', 'HTTPPortNumber']) if (/^\d+$/.test(cfg[k])) cfg[k] = +cfg[k];  // numbers, as in a hand-written run file
+    for (const [k, v] of pairs($('cfgextra').value)) cfg[k] = v || null;
+    spec.cfg = cfg;
+    if ($('rewrite').checked) spec.rewrite_paths = true; else delete spec.rewrite_paths;
+  } else { delete spec.cfg; delete spec.rewrite_paths; }
+  const paths = Object.fromEntries(pairs($('paths').value));  // works without cfg too
+  if (Object.keys(paths).length) spec.paths = paths; else delete spec.paths;
+}
+
+function fillForm() {
+  $('source').value = spec.source || ''; $('target').value = spec.target || '';
+  $('cfgon').checked = !!spec.cfg; $('cfgbox').hidden = !spec.cfg; $('rewrite').checked = !!spec.rewrite_paths;
+  const cfg = spec.cfg || {};
+  for (const k of CFG) $('cfg-' + k).value = cfg[k] ?? '';
+  $('paths').value = Object.entries(spec.paths || {}).map(([k, v]) => `${k}=${v}`).join('\n');
+  $('cfgextra').value = Object.entries(cfg).filter(([k]) => !CFG.includes(k)).map(([k, v]) => `${k}=${v ?? ''}`).join('\n');
+}
+
+$('cfgon').onchange = () => { $('cfgbox').hidden = !$('cfgon').checked; };
+
+async function save() {
+  readForm();
+  const r = await api('/api/spec', spec);
+  $('saved').textContent = '· saved ' + new Date().toLocaleTimeString('en-US');
+  drawSteps();
+  await refreshChecks();
+  return r;
+}
+
+// the run file is saved on every change, and checked as run.run would check it
+let checks = {general: null, steps: [], broken: {}}, persistTimer;
+async function refreshChecks() {
+  try { checks = await api('/api/check'); } catch (e) { checks = {general: e.message, steps: [], broken: {}}; }
+  drawSteps();
+}
+function persist() {
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(async () => { try { await save(); } catch (e) { show(e); } }, 400);
+}
+$('source').closest('section').addEventListener('change', persist);
+
+$('save').onclick = async () => { show(); try { await save(); await loadSummary(true); setup(true); } catch (e) { show(e); } };
+$('s1edit').onclick = () => setup(false);
+// section 1 is set once: shown as one line until it is changed
+function setup(folded) {
+  const c = spec.cfg;
+  $('s1sum').innerHTML = `<code>${esc(spec.source)}</code> → <code>${esc(spec.target)}</code><br><span class="muted">` +
+    (c ? `tm1s.cfg: ${esc(c.ServerName)}, ports ${esc(c.PortNumber)} / ${esc(c.HTTPPortNumber)}` : 'no tm1s.cfg') +
+    (spec.rewrite_paths ? ' · paths rewritten' : '') + (spec.paths ? ` · ${Object.keys(spec.paths).length} more folder${Object.keys(spec.paths).length > 1 ? 's' : ''} rewritten` : '') + ' · chores inactive</span>';
+  $('s1body').hidden = folded; $('s1sum').hidden = $('s1edit').hidden = !folded;
+}
+$('refresh').onclick = () => loadSummary(true);
+
+// ---------- 2 model ----------
+function kpis(s, after) {
+  const sum = (x, k) => x.cubes.reduce((a, c) => a + (c[k] ?? 0), 0);
+  const els = x => x.dimensions.filter(d => !d.name.startsWith('}')).reduce((a, d) => a + d.elements, 0);
+  const clients = x => (x.dimensions.find(d => d.name === '}Clients') || {elements: 0}).elements;
+  const items = [
+    ['Cubes', x => x.cubes.length, fmt], ['Cells', x => sum(x, 'cells'), fmt], ['Cube data', x => sum(x, 'bytes'), mb],
+    ['Dimensions', x => x.dimensions.filter(d => !d.name.startsWith('}')).length, fmt], ['Elements', els, fmt], ['Users', clients, fmt]];
+  return items.map(([label, f, show]) => {
+    const v = f(s);
+    let delta = '';
+    if (after) { const w = f(after); const d = v ? Math.round((1 - w / v) * 100) : 0; delta = `<div class="delta">${show(w)}${d > 0 ? ' · −' + d + ' %' : ''}</div>`; }
+    return `<div class="kpi"><b>${show(v)}</b><span>${label}</span>${delta}</div>`;
+  }).join('');
+}
+
+async function loadSummary(fresh) {
+  show();
+  $('kpis').innerHTML = '<div class="kpi"><b>…</b><span id="readprog">reading the model</span></div>';
+  const t0 = Date.now();
+  const poll = setInterval(async () => {
+    let p;
+    try { p = await api('/api/progress'); } catch (e) { return; }
+    if (p.running && p.log.length && $('readprog'))
+      $('readprog').textContent = `${Math.round((Date.now() - t0) / 1000)} s · ${p.log[p.log.length - 1]}`;
+  }, 1000);
+  try {
+    const s = before = await api('/api/summary' + (fresh ? '?fresh=1' : ''));
+    document.body.classList.add('ready');
+    $('kpis').innerHTML = kpis(s);
+    drawTables();
+  } catch (e) { $('kpis').innerHTML = '<div class="kpi"><b>–</b><span>not read</span></div>'; show(e); }
+  finally { clearInterval(poll); }
+}
+
+// sort state per table: [key, 1 ascending | -1 descending], null = order of the summary
+const sortBy = {cubes: null, dims: ['elements', -1]};  // the big dimensions are where shrinking pays
+function head(table, cols) {
+  return '<thead><tr>' + cols.map(([key, label, cls]) => {
+    if (!key) return `<th${cls ? ` class="${cls}"` : ''}>${label}</th>`;
+    const s = sortBy[table], arrow = s && s[0] === key ? (s[1] > 0 ? ' ▲' : ' ▼') : '';
+    return `<th class="sort ${cls || ''}" data-table="${table}" data-key="${key}" title="sort">${label}${arrow}</th>`;
+  }).join('') + '</tr></thead>';
+}
+function ordered(table, list) {
+  const q = $('tq').value.trim().toLowerCase(), s = sortBy[table];
+  const val = (x, k) => k === 'name' ? x.name.toLowerCase() : k === 'cubes' ? x.cubes.length : (x[k] ?? -1);
+  list = list.filter(x => x.name.toLowerCase().includes(q));
+  return s ? list.sort((a, b) => (val(a, s[0]) < val(b, s[0]) ? -1 : val(a, s[0]) > val(b, s[0]) ? 1 : 0) * s[1]) : list;
+}
+function drawTables() {
+  const s = before;
+  if (!s) return;
+  const top = Math.max(...s.cubes.map(c => c.bytes), 1);
+  const cubes = ordered('cubes', s.cubes.filter(c => $('ctlcubes').checked || !c.name.startsWith('}')));
+  $('cubes').innerHTML = head('cubes', [['name', 'Cube'], ['cells', 'Cells', 'num'], [null, '', ''], ['bytes', 'KB', 'num'], [null, '']]) + '<tbody>' +
+    cubes.map(c => `<tr title="${esc(c.dimensions.join(' × '))}"><td>${esc(c.name)}</td><td class="num">${fmt(c.cells)}</td>` +
+      `<td style="width: 20%"><div class="bar"><div style="width: ${100 * c.bytes / top}%"></div></div></td><td class="num">${fmt(Math.round(c.bytes / 1024))}</td>` +
+      `<td class="act"><button class="link" data-cube="${esc(c.name)}" data-dims="${esc(JSON.stringify(c.dimensions))}">edit …</button></td></tr>`).join('') +
+    (cubes.length ? '' : '<tr><td class="muted" colspan="5">No cube matches.</td></tr>') + '</tbody>';
+  const dims = ordered('dims', s.dimensions.filter(d => !d.name.startsWith('}') || d.name === '}Clients'));
+  $('dims').innerHTML = head('dims', [['name', 'Dimension'], ['elements', 'Elements', 'num'], [null, 'Types'], ['hierarchies', 'Hier.', 'num'], ['cubes', 'Cubes', 'num']]) + '<tbody>' +
+    dims.map(d => `<tr data-dim="${esc(d.name)}" class="${d.name === current ? 'sel' : ''}" style="cursor: pointer" title="${esc(d.cubes.join(', '))}"><td><b>${esc(d.name)}</b></td>` +
+      `<td class="num">${fmt(d.elements)}</td><td>${Object.entries(d.types).map(([t, n]) => `<span class="pill">${esc({n: 'Leaf', c: 'Cons.', s: 'Text'}[t] || t)} ${fmt(n)}</span>`).join('')}</td>` +
+      `<td class="num">${d.hierarchies || ''}</td><td class="num">${d.cubes.length}</td></tr>`).join('') +
+    (dims.length ? '' : '<tr><td class="muted" colspan="5">No dimension matches.</td></tr>') + '</tbody>';
+}
+$('ctlcubes').onchange = () => drawTables();
+$('tq').oninput = () => { drawTables(); $('tab-dims').scrollTop = $('tab-cubes').scrollTop = 0; };
+document.addEventListener('click', e => {
+  const th = e.target.closest('th[data-key]');
+  if (!th) return;
+  const t = th.dataset.table, k = th.dataset.key, s = sortBy[t];
+  // first click: names A-Z, numbers largest first; second click turns it round
+  sortBy[t] = [k, s && s[0] === k ? -s[1] : (k === 'name' ? 1 : -1)];
+  drawTables();
+  $('tab-' + t).scrollTop = 0;
+});
+
+document.querySelectorAll('section .tabs button[data-tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('button[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  $('tab-dims').hidden = b.dataset.tab !== 'dims'; $('tab-cubes').hidden = b.dataset.tab !== 'cubes';
+});
+
+$('dims').onclick = async e => {
+  const tr = e.target.closest('tr[data-dim]');
+  if (!tr) return;
+  document.querySelectorAll('#dims tr').forEach(x => x.classList.toggle('sel', x === tr));
+  current = tr.dataset.dim;
+  $('dimname').textContent = '– ' + current;
+  $('pattern').value = '';
+  await showElements();
+  $('elsec').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+};
+
+// ---------- 3 elements ----------
+// filter text -> pattern a step keeps (Python re, full name): empty = all, * and ? as in TM1 subsets,
+// without them "contains"; case never matters, as in TM1. "re:" passes a regular expression as it is.
+function toMatch(text) {
+  const t = text.trim();
+  if (t.startsWith('re:')) return t.slice(3);
+  if (!t) return '(?i).*';
+  const body = t.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
+  return '(?i)' + (/[*?]/.test(t) ? body : '.*' + body + '.*');
+}
+// the filter text for a step's pattern; a pattern the field cannot express stays a regular expression
+function fromMatch(m) {
+  if (m === undefined) return '';
+  const body = m.replace(/^\(\?i\)/, '');
+  const inner = body.length >= 4 && body.startsWith('.*') && body.endsWith('.*') ? body.slice(2, -2).replace(/\\(.)/g, '$1') : null;
+  const wild = body.replace(/\.\*/g, '*').replace(/(^|[^\\])\./g, '$1?').replace(/\\(.)/g, '$1');
+  for (const t of [body === '.*' ? '' : null, inner, wild]) if (t !== null && toMatch(t) === '(?i)' + body) return t;
+  return 're:' + m;
+}
+function hits() {
+  let rx;
+  const m = toMatch($('pattern').value), i = m.startsWith('(?i)');
+  try { rx = new RegExp('^(?:' + (i ? m.slice(4) : m) + ')$', i ? 'i' : ''); } catch (e) { show(e); return []; }
+  return currentEls.filter(([n]) => rx.test(n));
+}
+
+async function showElements() {
+  show();
+  try {
+    [currentEls, currentHiers] = await Promise.all([api('/api/elements?dimension=' + encodeURIComponent(current)), api('/api/hierarchies?dimension=' + encodeURIComponent(current))]);
+    if (pending.dim !== current) pending = {dim: current, del: new Set(), ren: {}};
+    drawElements();
+  } catch (e) { show(e); }
+}
+
+// changes marked in the list, per dimension, until they are added as steps
+let pending = {dim: null, del: new Set(), ren: {}};
+let hitCount = 0;
+function drawElements() {
+  const hit = hits(), leaves = hit.filter(([, t]) => t !== 'c').length, clients = current === '}Clients';
+  $('match').textContent = `${fmt(hit.length)} of ${fmt(currentEls.length)} elements match, ${fmt(leaves)} of them leaves.` +
+    (clients ? ' Users have their own step: "+ Users …" in section 4.' : '') +
+    ((on => on.length ? ` Steps on ${current} so far: ${on.join(', ')}.` : '')(spec.steps.flatMap((s, i) => s.dimension === current ? [i + 1] : [])));
+  const off = clients ? 'disabled' : '';
+  $('elements').innerHTML = `<thead><tr><th style="width: 24px"><input type="checkbox" id="delall" title="tick all shown" ${off}></th><th>Element</th><th>Type</th><th class="num">Children</th><th style="width: 38%">New name</th></tr></thead><tbody>` +
+    hit.slice(0, 500).map(([n, t, k]) => `<tr class="${pending.del.has(n) ? 'ticked' : ''} ${pending.ren[n] ? 'renamed' : ''}"><td><input type="checkbox" class="delbox" data-name="${esc(n)}" title="tick" ${pending.del.has(n) ? 'checked' : ''} ${off}></td>` +
+      `<td>${t === 'c' ? `<button type="button" class="link" data-below="${esc(n)}" title="show what is below">${esc(n)} ▸</button>` : esc(n)}</td><td><span class="pill">${esc({n: 'Leaf', c: 'Consolidation', s: 'Text'}[t] || t)}</span></td><td class="num">${k || ''}</td>` +
+      `<td><input type="text" class="ren" data-name="${esc(n)}" value="${esc(pending.ren[n] || '')}" placeholder="new name" ${off}></td></tr>`).join('') +
+    (hit.length > 500 ? `<tr><td></td><td class="muted" colspan="4">… ${fmt(hit.length - 500)} more, narrow the filter to see them</td></tr>` : '') + '</tbody>';
+  $('act-rename').disabled = clients; $('act-attr').disabled = clients; $('act-tree').hidden = !currentHiers.some((h, i) => i && h !== 'Leaves');  // Leaves: the server's own flat list, not one worth browsing
+  hitCount = hit.length;
+  drawPending();
+}
+// the three buttons act on the ticked names, or on the filter while nothing is ticked
+function drawPending() {
+  const nd = pending.del.size, nr = Object.keys(pending.ren).length, n = nd || hitCount, clients = current === '}Clients';
+  const what = nd ? `${fmt(nd)} ticked` : `${fmt(n)} matching`;
+  $('act-delete').textContent = `Delete ${what} …`; $('act-keep').textContent = `Keep only ${what} …`; $('act-anon').textContent = `Anonymize ${what} …`;
+  $('act-delete').disabled = $('act-keep').disabled = $('act-anon').disabled = clients || !n;
+  $('act-untick').hidden = !nd;
+  $('act-on').textContent = nd
+    ? 'The buttons act on the ticked elements only. The step keeps their names.'
+    : 'Nothing ticked: the buttons act on all elements the filter matches. The step keeps the filter, so a later run also catches new elements. Tick elements in the list to act on those only; type a new name to rename one.';
+  $('pending').hidden = !nr;
+  $('pending').innerHTML = `<b>${fmt(nr)} new name${nr === 1 ? '' : 's'}</b> in ${esc(current)} ` +
+    '<button id="pend-ren" class="primary" style="margin-left: 8px">Add rename step</button> <button id="pend-clear" class="link">discard</button>';
+}
+$('act-untick').onclick = () => { pending.del = new Set(); drawElements(); };
+
+// what is below a consolidation, opened level by level; its ticks are the list's ticks
+// name undefined: the top elements of the hierarchy chosen in the dialog
+async function treeRows(name, depth) {
+  const kids = await api(`/api/children?dimension=${encodeURIComponent(current)}&hierarchy=${encodeURIComponent($('tree-hier').value)}` + (name === undefined ? '' : `&name=${encodeURIComponent(name)}`)), off = current === '}Clients' ? 'disabled' : '';
+  return kids.map(([n, t, k, w]) => `<tr data-depth="${depth}"><td style="padding-left: ${8 + depth * 20}px">` +
+    (t === 'c' ? `<button type="button" class="link" data-open="${esc(n)}" style="width: 1.4em">▸</button>` : '<span style="display: inline-block; width: 1.4em"></span>') +
+    `<label><input type="checkbox" class="delbox" data-name="${esc(n)}" ${pending.del.has(n) ? 'checked' : ''} ${off}> ${esc(n)}</label></td>` +
+    `<td><span class="pill">${esc({n: 'Leaf', c: 'Consolidation', s: 'Text'}[t] || t)}</span></td><td class="num">${k || ''}</td>` +
+    `<td class="num small muted" title="weight">${w !== 1 ? w : ''}</td></tr>`).join('');
+}
+async function drawTree(name) {
+  $('tree-title').textContent = name === undefined ? `Hierarchy ${$('tree-hier').value} · ${current}` : `Below ${name} · ${current}`;
+  $('tree').innerHTML = '<tbody>' + await treeRows(name, 0) + '</tbody>';
+}
+// name: a consolidation of the main hierarchy, undefined for the top of the dimension
+async function openTree(name) {
+  show();
+  try {
+    $('tree-hier').innerHTML = currentHiers.map(h => `<option>${esc(h)}</option>`).join('');
+    $('tree-hier').parentElement.hidden = currentHiers.length < 2;
+    await drawTree(name);
+  } catch (err) { return show(err); }
+  await ask($('dlg-tree'));
+  drawElements();
+}
+$('elements').addEventListener('click', e => { if (e.target.dataset.below !== undefined) openTree(e.target.dataset.below); });
+$('act-tree').onclick = () => openTree();
+$('tree-hier').onchange = () => drawTree().catch(show);  // another hierarchy: from its top
+$('tree').onclick = async e => {
+  const n = e.target.dataset.open;
+  if (n === undefined) return;
+  const tr = e.target.closest('tr'), depth = +tr.dataset.depth;
+  if (e.target.textContent === '▾') {  // close: the rows below it are the deeper ones that follow
+    while (tr.nextElementSibling && +tr.nextElementSibling.dataset.depth > depth) tr.nextElementSibling.remove();
+    e.target.textContent = '▸';
+    return;
+  }
+  e.target.textContent = '▾';
+  try { tr.insertAdjacentHTML('afterend', await treeRows(n, depth + 1)); } catch (err) { show(err); }
+};
+function treeTick(n, on) {  // an element under two parents shows twice
+  on ? pending.del.add(n) : pending.del.delete(n);
+  $('tree').querySelectorAll('input.delbox').forEach(i => { if (i.dataset.name === n) i.checked = on; });
+}
+$('tree').onchange = e => { const n = e.target.dataset.name; if (n !== undefined) treeTick(n, e.target.checked); };
+$('tree-all').onclick = () => $('tree').querySelectorAll('input.delbox:not(:disabled)').forEach(i => treeTick(i.dataset.name, true));
+$('tree-none').onclick = () => $('tree').querySelectorAll('input.delbox').forEach(i => treeTick(i.dataset.name, false));
+$('elements').addEventListener('change', e => {
+  const x = e.target, n = x.dataset.name;
+  if (x.id === 'delall') { hits().slice(0, 500).forEach(([m]) => x.checked ? pending.del.add(m) : pending.del.delete(m)); return drawElements(); }
+  if (x.classList.contains('delbox')) x.checked ? pending.del.add(n) : pending.del.delete(n);
+  if (x.classList.contains('ren')) { if (x.value.trim()) pending.ren[n] = x.value.trim(); else delete pending.ren[n]; }
+  const tr = x.closest('tr');
+  tr.className = (pending.del.has(n) ? 'ticked ' : '') + (pending.ren[n] ? 'renamed' : '');
+  drawPending();
+});
+$('pending').onclick = async e => {
+  if (e.target.id === 'pend-clear') { pending.ren = {}; return drawElements(); }
+  show();
+  const ren = pending.ren;
+  if (e.target.id === 'pend-ren') {
+    const taken = new Set(currentEls.map(([n]) => n.toLowerCase())), news = Object.values(ren).map(v => v.toLowerCase());
+    const clash = Object.values(ren).filter((v, i) => taken.has(v.toLowerCase()) || news.indexOf(v.toLowerCase()) !== i);
+    if (clash.length) return show(`New names that already exist or repeat: ${clash.join(', ')}.`);
+    addStep({step: 'rename_elements', dimension: current, mapping: ren}); pending.ren = {}; drawElements();
+  }
+};
+
+// filters while typing, on the elements already loaded
+let filterTimer;
+$('pattern').oninput = () => { clearTimeout(filterTimer); filterTimer = setTimeout(drawElements, 150); };
+
+function ask(dlg) {
+  // Enter confirms (the first button in the form is Cancel), Escape cancels
+  dlg.onkeydown = e => { if (e.key === 'Enter' && !['TEXTAREA', 'BUTTON'].includes(e.target.tagName)) { e.preventDefault(); dlg.close('ok'); } };
+  return new Promise(res => { dlg.returnValue = ''; dlg.showModal(); dlg.addEventListener('close', () => res(dlg.returnValue === 'ok'), {once: true}); });
+}
+
+function mentionedNote(p) {
+  const m = Object.entries(p.mentioned);
+  if (!m.length) return '';
+  return `<div class="note warn"><b>${m.length} of them appear in rules, processes or views</b>, e.g.<br>` +
+    m.slice(0, 4).map(([n, w]) => `<code>${esc(n)}</code>: ${esc(w.join(', '))}`).join('<br>') + '</div>';
+}
+
+// the ticked names, or the filter while nothing is ticked; fixed when the dialog opens
+function selection() { return pending.del.size ? {names: [...pending.del]} : {match: toMatch($('pattern').value)}; }
+// ticked names that only another hierarchy has: keep_elements and anonymize_elements work on the main one
+function otherOnly(sel, what) {
+  const main = new Set(currentEls.map(([n]) => n)), out = (sel.names || []).filter(n => !main.has(n));
+  if (out.length) show(`${what} works on the main hierarchy of ${current}; only another hierarchy has ${out.slice(0, 5).join(', ')}${out.length > 5 ? ' …' : ''}. Untick them, or delete them instead.`);
+  return out.length > 0;
+}
+async function deleteOrKeep(keep) {
+  const sel = selection(), both = (sel.names || []).filter(n => pending.ren[n]);
+  if (keep && otherOnly(sel, 'Keep only')) return;
+  if (!keep && both.length) return show(`Both ticked for deletion and renamed: ${both.join(', ')}. Choose one.`);
+  if (await openDelete(sel, keep) && sel.names) { pending.del = new Set(); drawElements(); }
+}
+$('act-delete').onclick = () => deleteOrKeep(false);
+$('act-keep').onclick = () => deleteOrKeep(true);
+
+// sel: {match} or {names}; keep: delete everything else instead; true when the step was added
+async function openDelete(sel, keep = false) {
+  show();
+  const dimension = current;
+  try {
+    const p = await api('/api/preview', {dimension, ...sel, leaves: false, keep});
+    $('del-title').textContent = keep ? 'Keep only these elements' : 'Delete elements';
+    $('del-info').textContent = keep
+      ? `Keeps ${sel.match ? 'the matches of ' + (fromMatch(sel.match) || 'all') : fmt(sel.names.length) + ' ticked elements'}, everything below them and their parents. Deletes the other ${fmt(p.names.length)} elements of ${current} with all their cells in all cubes. A later run decides again on the elements then in production.`
+      : `${fmt(p.names.length)} elements of ${current} with all their cells in all cubes. A consolidation goes alone, the elements below it stay.`;
+    if (keep) $('del-info').textContent += ' These go:';
+    $('del-preview').textContent = p.names.slice(0, 200).join(', ') + (p.names.length > 200 ? ' …' : '');
+    $('del-warn').innerHTML = mentionedNote(p) + (Object.keys(p.mentioned).length ? '<div class="small muted">Without the tick the run refuses this step.</div>' : '');
+    $('del-force').checked = !!(editing && editing.s.force);
+    $('del-dimonly').checked = editing ? !!editing.s.dim_only : true;  // the usual way to shrink; an edited step keeps its choice
+    if (await ask($('dlg-delete'))) {
+      const s = {step: keep ? 'keep_elements' : 'delete_elements', dimension, ...sel};
+      if ($('del-force').checked) s.force = true;
+      if ($('del-dimonly').checked) s.dim_only = true;
+      addStep(s);
+      return true;
+    }
+  } catch (e) { show(e); }
+  return false;
+}
+
+let anonNames = [];
+function anonPreview() {
+  const p = $('anon-pattern').value;
+  $('anon-seed').disabled = !$('anon-mix').checked;
+  $('anon-preview').textContent = $('anon-mix').checked
+    ? `${[1, 2, 3].map(i => pyfmt(p, i, '')).join(', ')} … ${pyfmt(p, anonNames.length, '')}\nAssignment to the ${fmt(anonNames.length)} old names shuffled by seed, the same in every run.`
+    : anonNames.slice(0, 4).map((o, i) => `${o}  →  ${pyfmt(p, i + 1, '')}`).join('\n') + (anonNames.length > 4 ? `\n… ${fmt(anonNames.length - 4)} more` : '');
+  document.querySelectorAll('#anon-attrs input[data-attr]').forEach(inp => {
+    const ex = inp.closest('tr').querySelector('.ex');
+    if (ex) ex.textContent = inp.value ? pyfmt(inp.value, 1, pyfmt(p, 1, '')) : 'stays';
+  });
+}
+$('anon-pattern').oninput = $('anon-mix').onchange = anonPreview;
+
+$('act-anon').onclick = async () => {
+  show();
+  const dimension = current, sel = editing ? (editing.s.names ? {names: editing.s.names} : {match: editing.s.match}) : selection();
+  if (!editing && otherOnly(sel, 'Anonymize')) return;
+  try {
+    const [p, attrs] = await Promise.all([api('/api/preview', {dimension, ...sel, leaves: false}),
+                                          api('/api/attributes?dimension=' + encodeURIComponent(current))]);
+    anonNames = p.names;
+    $('anon-info').textContent = `${fmt(p.names.length)} elements of ${current}, consolidations included. Cells stay, only the names change.`;
+    // last part of the dimension name: Sales_Customer -> CUSTOMER_0001
+    $('anon-pattern').value = (current.split('_').filter(Boolean).pop() || 'ELEMENT').toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 12) + '_{n:04d}';
+    const kind = {a: 'Alias', s: 'Text', n: 'Number'};
+    $('anon-attrs').innerHTML = Object.keys(attrs).length ? '<thead><tr><th>Attribute</th><th>Type</th><th style="width: 45%">New value</th><th>Example</th></tr></thead><tbody>' +
+      Object.entries(attrs).map(([a, t]) => `<tr><td>${esc(a)}</td><td><span class="pill">${kind[t] || t}</span></td><td>` +
+        (t === 'n' ? '<span class="muted small">number, stays</span>' : `<input type="text" data-attr="${esc(a)}" value="${t === 'a' ? '{name}' : ''}">`) +
+        `</td><td class="small muted ex"></td></tr>`).join('') + '</tbody>' : '<tr><td class="muted">No attributes.</td></tr>';
+    $('anon-attrs').oninput = anonPreview;
+    if (editing) {
+      const s = editing.s;
+      $('anon-pattern').value = s.pattern; $('anon-mix').checked = s.seed !== undefined;
+      if (s.seed !== undefined) $('anon-seed').value = s.seed;
+      document.querySelectorAll('#anon-attrs input[data-attr]').forEach(i => { i.value = (s.attributes || {})[i.dataset.attr] ?? ''; });
+    }
+    const types = new Map(currentEls.map(e => [e[0], e[1]]));
+    const cons = p.names.filter(n => types.get(n) === 'c').length;
+    $('anon-warn').innerHTML = (cons ? `<div class="note warn"><b>${fmt(cons)} consolidations among the matches.</b> Rules that build names (<code>'MG_' | !Dimension</code>) no longer find them after the rename. When in doubt, limit the pattern to leaves.</div>` : '') + mentionedNote(p) + (Object.keys(p.mentioned).length ? '<div class="small muted">These names are renamed in the texts too. If a name also exists in another dimension, the run refuses the step.</div>' : '');
+    anonPreview();
+    if (await ask($('dlg-anon'))) {
+      const attributes = {};
+      document.querySelectorAll('#anon-attrs input[data-attr]').forEach(i => { if (i.value.trim()) attributes[i.dataset.attr] = i.value.trim(); });
+      const s = {step: 'anonymize_elements', dimension, ...sel, pattern: $('anon-pattern').value, attributes};
+      if ($('anon-mix').checked) s.seed = $('anon-seed').value;
+      addStep(s);
+      if (sel.names && !editing) { pending.del = new Set(); drawElements(); }
+    }
+  } catch (e) { show(e); }
+};
+
+$('act-attr').onclick = async () => {
+  show();
+  const dimension = current;
+  try {
+    const attrs = Object.entries(await api('/api/attributes?dimension=' + encodeURIComponent(dimension))).filter(([, t]) => t === 's');
+    if (!attrs.length) return show(`${dimension} has no text attributes.`);
+    $('attr-info').textContent = `Dimension ${dimension}. Replaces the stored values of the attribute for all elements.`;
+    $('attr-name').innerHTML = attrs.map(([a]) => `<option>${esc(a)}</option>`).join('');
+    if (editing) { $('attr-name').value = editing.s.attribute; $('attr-pattern').value = editing.s.pattern; }
+    if (await ask($('dlg-attr'))) addStep({step: 'anonymize_attribute', dimension, attribute: $('attr-name').value, pattern: $('attr-pattern').value});
+  } catch (e) { show(e); }
+};
+
+$('act-rename').onclick = async () => {
+  const dimension = current;
+  $('ren-info').textContent = `Dimension ${current}. The old names must be in the dimension, the new ones must not be there yet.`;
+  $('ren-map').value = editing ? Object.entries(editing.s.mapping).map(([a, b]) => `${a} = ${b}`).join('\n')
+                               : hits().slice(0, 3).map(([n]) => `${n} = `).join('\n');
+  if (!(await ask($('dlg-rename')))) return;
+  const mapping = Object.fromEntries(pairs($('ren-map').value).filter(([, v]) => v));
+  if (Object.keys(mapping).length) addStep({step: 'rename_elements', dimension, mapping});
+};
+
+// ---------- cubes ----------
+let cellsMode = 'clear', cellsControl = false;
+function cellsShow() {
+  document.querySelectorAll('#cells-mode button').forEach(b => b.classList.toggle('on', b.dataset.mode === cellsMode));
+  $('cells-filter').hidden = cellsMode !== 'part';
+  $('cells-rand').hidden = cellsMode !== 'rand';
+  $('cells-drop').hidden = cellsMode !== 'drop';
+  $('cells-help').textContent = {clear: 'Deletes all stored cells. Element tables stay, as in the empty cubes the server writes.',
+    part: 'Deletes the cells that lie on the given elements in every dimension at once. A consolidation stands for everything below it, an empty dimension for all of its elements.',
+    rand: 'Scales every stored number of the cube by a random factor. Cells are neither added nor removed; text and signs are kept. Whole numbers are rounded back to whole numbers and never become 0, so small ones barely move: at ±30 % a 1 stays 1, a 2 becomes 1, 2 or 3.',
+    feed: 'Deletes the stored feeders of this cube (.feeders, only there with PersistentFeeders=T). The server rebuilds them at start.',
+    drop: 'Deletes the cube with its rules, views and companion cubes, its entries in the control cubes and the dimensions no other cube uses. Dimensions that texts name stay, unless forced. When forced, a rule that reads the cube breaks the server start.'}[cellsMode] +
+    (cellsControl ? ' This is a control cube: the server keeps security, attributes, comments or settings in it. Empty it only if you know what depends on it.' : '');
+}
+$('cells-mode').onclick = e => { if (e.target.dataset.mode) { cellsMode = e.target.dataset.mode; cellsShow(); } };
+function spreadInfo() {
+  const v = +$('cells-spread').value;
+  $('cells-spread-info').innerHTML = v > 0 && v < 1 ? `The <b>spread</b> ${v} multiplies every number by a factor between ${(1 - v).toFixed(2)} and ${(1 + v).toFixed(2)} (±${Math.round(v * 100)} %).`
+    : 'The <b>spread</b> must lie between 0 and 1.';
+}
+$('cells-spread').oninput = spreadInfo;
+
+// element picker for one dimension of the cell filter: tick in a list instead of typing names
+const PICK_SHOWN = 500;
+let pickEls = [], pickSet = new Set();
+function drawPick() {
+  const q = $('pick-q').value.trim().toLowerCase(), cons = $('pick-cons').checked;
+  const hit = pickEls.filter(([n, t]) => (cons || t !== 'c') && (!q || n.toLowerCase().includes(q)));
+  $('pick-list').innerHTML = '<tbody>' + hit.slice(0, PICK_SHOWN).map(([n, t]) =>
+    `<tr><td><label><input type="checkbox" data-n="${esc(n)}"${pickSet.has(n) ? ' checked' : ''}> ${esc(n)}</label></td><td>${t === 'c' ? '<span class="pill">Cons.</span>' : ''}</td></tr>`).join('') +
+    (hit.length > PICK_SHOWN ? `<tr><td class="muted" colspan="2">${fmt(PICK_SHOWN)} of ${fmt(hit.length)} shown, narrow the search</td></tr>` : '') + '</tbody>';
+  $('pick-count').textContent = `${fmt(pickSet.size)} ticked`;
+  $('pick-list').dataset.shown = JSON.stringify(hit.slice(0, PICK_SHOWN).map(([n]) => n));
+}
+$('pick-q').oninput = drawPick;
+$('pick-cons').onchange = drawPick;
+$('pick-list').onchange = e => { const n = e.target.dataset.n; if (n !== undefined) { e.target.checked ? pickSet.add(n) : pickSet.delete(n); $('pick-count').textContent = `${fmt(pickSet.size)} ticked`; } };
+$('pick-all').onclick = () => { JSON.parse($('pick-list').dataset.shown || '[]').forEach(n => pickSet.add(n)); drawPick(); };
+$('pick-none').onclick = () => { pickSet.clear(); drawPick(); };
+$('cells-where').onclick = async e => {
+  const dim = e.target.dataset.pick;
+  if (!dim) return;
+  const input = document.querySelector(`#cells-where input[data-dim="${CSS.escape(dim)}"]`);
+  try { pickEls = await api('/api/elements?dimension=' + encodeURIComponent(dim)); } catch (err) { show(err); return; }
+  pickSet = new Set(input.value.split(',').map(x => x.trim()).filter(Boolean));
+  $('pick-title').textContent = 'Choose elements · ' + dim;
+  $('pick-q').value = '';
+  drawPick();
+  if (!(await ask($('dlg-pick')))) return;
+  input.value = pickEls.map(([n]) => n).filter(n => pickSet.has(n)).join(', ');  // in dimension order
+};
+
+$('cubes').onclick = async e => {
+  const d = e.target.dataset;
+  if (!d.cube) return;
+  $('cells-title').textContent = 'Cube ' + d.cube;
+  // control cubes hold security, attributes and settings: no random numbers there, and the server owns them
+  cellsControl = d.cube.startsWith('}');
+  for (const m of ['rand', 'drop']) document.querySelector(`#cells-mode [data-mode=${m}]`).disabled = cellsControl;
+  const old = editing ? editing.s.where || {} : {};
+  $('cells-where').innerHTML = '<thead><tr><th>Dimension</th><th style="width: 65%">Elements (empty = all)</th><th></th></tr></thead><tbody>' +
+    JSON.parse(d.dims).map(x => `<tr><td>${esc(x)}</td><td><input type="text" data-dim="${esc(x)}" value="${esc((old[x] || []).join(', '))}" placeholder="all"></td>` +
+      `<td><button type="button" class="link" data-pick="${esc(x)}">choose …</button></td></tr>`).join('') + '</tbody>';
+  $('cells-force').checked = false;
+  cellsMode = 'clear';
+  if (editing) {
+    const s = editing.s;
+    cellsMode = {delete_cube: 'drop', randomize_cube: 'rand', remove_feeders: 'feed'}[s.step] || (s.where ? 'part' : 'clear');
+    if (s.step === 'randomize_cube') { $('cells-seed').value = s.seed; $('cells-spread').value = s.spread ?? 0.3; }
+    $('cells-force').checked = !!s.force;
+  }
+  cellsShow(); spreadInfo();
+  if (!(await ask($('dlg-cells')))) return;
+  const where = {};
+  document.querySelectorAll('#cells-where input[data-dim]').forEach(i => {
+    const names = i.value.split(',').map(x => x.trim()).filter(Boolean);
+    if (names.length) where[i.dataset.dim] = names;
+  });
+  if (cellsMode === 'clear') addStep({step: 'delete_cells', cube: d.cube});
+  if (cellsMode === 'part') { if (!Object.keys(where).length) return show('Give elements in at least one dimension for "Delete cells".'); addStep({step: 'delete_cells', cube: d.cube, where}); }
+  if (cellsMode === 'feed') addStep({step: 'remove_feeders', cube: d.cube});
+  if (cellsMode === 'drop') addStep(Object.assign({step: 'delete_cube', cube: d.cube}, $('cells-force').checked ? {force: true} : {}));
+  // the page randomizes whole cubes; a filter set in the JSON stays
+  if (cellsMode === 'rand') addStep(Object.assign({step: 'randomize_cube', cube: d.cube, seed: $('cells-seed').value, spread: +$('cells-spread').value}, editing && editing.s.step === 'randomize_cube' && editing.s.where ? {where: editing.s.where} : {}));
+};
+
+// ---------- 4 steps ----------
+function describe(s) {
+  const m = s.match ? `filter <code>${esc(fromMatch(s.match) || 'all')}</code>` : '';
+  const w = s.where ? Object.entries(s.where).map(([d, n]) => `${esc(d)}: ${esc(n.join(', '))}`).join('; ') : '';
+  switch (s.step) {
+    case 'remove_feeders': return ['misc', s.cube ? `Remove feeders · ${esc(s.cube)}` : 'Remove feeders', `Stored feeders (<code>.feeders</code>) of ${s.cube ? 'this cube' : 'all cubes'}; the server rebuilds them at start`];
+    case 'delete_elements': return ['del', `Delete elements · ${esc(s.dimension)}`, (m || `${s.names.length} names`) + (s.force ? ' · <b>forced</b>' : '') + (s.dim_only ? ' · dimension only' : '')];
+    case 'keep_elements': return ['del', `Keep only · ${esc(s.dimension)}`, (s.year !== undefined ? `year ${esc(s.year)}` : m || `${s.names.length} names`) + ', with what is below and above them; the rest is deleted' + (s.force ? ' · <b>forced</b>' : '') + (s.dim_only ? ' · dimension only' : '')];
+    case 'delete_cells': return ['del', s.where ? `Delete cells · ${esc(s.cube)}` : `Empty cube · ${esc(s.cube)}`, w || 'all stored cells'];
+    case 'delete_cube': return ['del', `Delete cube · ${esc(s.cube)}`, 'with rules, views, companion cubes and own dimensions' + (s.force ? ' · <b>forced</b>' : '')];
+    case 'rename_elements': return ['anon', `Rename · ${esc(s.dimension)}`, Object.entries(s.mapping).slice(0, 3).map(([a, b]) => `${esc(a)} → ${esc(b)}`).join(', ') + (Object.keys(s.mapping).length > 3 ? ' …' : '')];
+    case 'randomize_cube': return ['data', `Randomize values · ${esc(s.cube)}`, `Seed <code>${esc(s.seed)}</code>, ± ${Math.round((s.spread ?? .3) * 100)} %` + (w ? ' · ' + w : '')];
+    case 'anonymize_elements': return ['anon', `Anonymize · ${esc(s.dimension)}`, `${m} → <code>${esc(s.pattern)}</code>` + (s.seed !== undefined ? ' · shuffled' : '') + (s.attributes && Object.keys(s.attributes).length ? ' · attributes ' + esc(Object.keys(s.attributes).join(', ')) : '')];
+    case 'anonymize_attribute': return ['anon', `Anonymize attribute · ${esc(s.dimension)}`, `${esc(s.attribute)} → <code>${esc(s.pattern)}</code>, equal values stay equal`];
+    case 'delete_clients': return ['del', 'Users', `keep: ${esc((s.keep || ['Admin']).join(', ')) || 'none'} · everybody else deleted, with private folders` + (s.force ? ' · <b>forced</b>' : '')];
+    default: return ['misc', esc(s.step), esc(JSON.stringify(s))];
+  }
+}
+const TAG = {del: ['t-del', 'Shrink'], anon: ['t-anon', 'Anonymize'], data: ['t-data', 'Data'], misc: ['t-misc', 'Clean up']};
+
+function drawSteps() {
+  $('steps').innerHTML = spec.steps.map((s, i) => {
+    const [k, title, sub] = describe(s);
+    const issues = checks.steps.filter(([n]) => n === i + 1);
+    return `<li data-i="${i}" title="click to edit" class="${issues.some(([, t]) => t === 'error') ? 'has-error' : ''}"><div class="what"><b><span class="tag ${TAG[k][0]}">${TAG[k][1]}</span>${title}</b><div class="small muted">${sub}</div>` +
+      issues.map(([, t, m]) => `<div class="issue ${t}">${t === 'error' ? '✖' : '⚠'} ${esc(m)}</div>`).join('') + '</div>' +
+      `<button class="link" data-up="${i}" title="move up" ${i ? '' : 'disabled'}>↑</button><button class="link" data-down="${i}" title="move down" ${i < spec.steps.length - 1 ? '' : 'disabled'}>↓</button>` +
+      `<button class="link danger" data-del="${i}" title="remove">✕</button></li>`;
+  }).join('') || '<li class="empty">No steps yet. Choose a dimension or cube and add an action.</li>';
+  $('stepcount').textContent = spec.steps.length ? `${spec.steps.length} step${spec.steps.length === 1 ? '' : 's'}` : '';
+  const errs = checks.steps.filter(([, t]) => t === 'error').length;
+  $('checkmsg').innerHTML = (checks.general && spec.source ? `<div class="note bad">${esc(checks.general)}</div>` : '') +
+    (errs ? `<div class="note bad">${errs} step${errs === 1 ? '' : 's'} would fail: the run refuses to start until they are fixed.</div>` : '') +
+    Object.entries(checks.broken).map(([c, lost]) => `<div class="note warn">Cube <b>${esc(c)}</b> needs dimension ${esc(lost.join(', '))}, which the source lacks: the server logs an error at start and its names count as residues. ` +
+      `<button class="link" data-dropcube="${esc(c)}">Delete this cube in the run</button></div>`).join('');
+  $('rawtext').value = JSON.stringify(spec, null, 1);
+}
+
+$('checkmsg').onclick = e => {  // a cube the source cannot load: one click adds its delete step
+  const c = e.target.closest('button[data-dropcube]');
+  if (c) addStep({step: 'delete_cube', cube: c.dataset.dropcube});
+};
+$('steps').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) { const li = e.target.closest('li[data-i]'); if (li) editStep(+li.dataset.i); return; }
+  const up = b.dataset.up, down = b.dataset.down, del = b.dataset.del;
+  if (up > 0) spec.steps.splice(up - 1, 0, spec.steps.splice(up, 1)[0]);
+  if (down !== undefined) spec.steps.splice(+down + 1, 0, spec.steps.splice(down, 1)[0]);
+  if (del !== undefined) {
+    const [gone] = spec.steps.splice(del, 1);
+    toast('Step removed', () => { spec.steps.splice(del, 0, gone); drawSteps(); persist(); });
+  }
+  drawSteps(); persist();
+};
+
+// the step a dialog edits ({i, s}), null while a dialog adds a new one
+let editing = null;
+function addStep(s) {
+  readForm();
+  if (editing) spec.steps[editing.i] = s; else spec.steps.push(s);
+  drawSteps(); persist(); toast(editing ? 'Step updated' : 'Step added');
+}
+
+// reopen the dialog that made a step, filled with the step; OK replaces it in place
+async function editStep(i) {
+  const s = spec.steps[i];
+  const cube = s.cube && before && before.cubes.find(c => c.name === s.cube);
+  const opener = s.year !== undefined ? 'add-year' : ['delete_elements', 'keep_elements'].includes(s.step) ? 'delete' : s.step === 'anonymize_elements' ? 'act-anon'
+    : {anonymize_attribute: 'act-attr', rename_elements: 'act-rename', delete_clients: 'add-clients'}[s.step] || (cube ? 'cubes' : null);
+  if (s.step === 'remove_feeders' && !s.cube) return toast('Nothing to set in this step');
+  if (!opener) { readForm(); drawSteps(); $('raw').hidden = false; return toast('Edit this step in the JSON'); }
+  editing = {i, s};
+  try {
+    if (s.dimension && opener !== 'add-year') {
+      current = s.dimension; $('dimname').textContent = '– ' + current; $('pattern').value = fromMatch(s.match);
+      drawTables(); await showElements();
+    }
+    if (opener === 'delete') await openDelete(s.names ? {names: s.names} : {match: s.match}, s.step === 'keep_elements');
+    else if (opener === 'cubes') await $('cubes').onclick({target: {dataset: {cube: s.cube, dims: JSON.stringify(cube.dimensions)}}});
+    else await $(opener).onclick();
+  } finally { editing = null; }
+}
+
+$('add-feeders').onclick = () => addStep({step: 'remove_feeders'});
+$('add-clients').onclick = async () => {
+  let users = [], admins = [];
+  try { [users, admins] = await Promise.all([api('/api/elements?dimension=' + encodeURIComponent('}Clients')), api('/api/admins')]); users = users.map(([n]) => n); } catch (e) { show(e); return; }
+  const e = editing && editing.s, low = a => (a || []).map(x => x.toLowerCase());
+  // a new step keeps the administrators and deletes everybody else
+  const keep = low(e ? e.keep || ['Admin'] : admins);
+  $('cl-list').innerHTML = `<table>${users.map(u => `<tr><td>${esc(u)}</td><td><select data-user="${esc(u)}" aria-label="${esc(u)}">` +
+    ['keep', 'delete'].map(o => `<option ${(keep.includes(u.toLowerCase()) ? 'keep' : 'delete') === o ? 'selected' : ''}>${o}</option>`).join('') +
+    '</select></td></tr>').join('')}</table>`;
+  const pick = o => [...$('cl-list').querySelectorAll('select')].filter(x => x.value === o).map(x => x.dataset.user);
+  const prev = () => {
+    $('cl-preview').textContent = `kept: ${pick('keep').join(', ') || 'none'}\ndeleted: ${pick('delete').length} of ${users.length}` +
+      (pick('keep').length ? '' : '\nNobody is kept: the copy would have no user left.');
+    $('dlg-clients').querySelector('button[value=ok]').disabled = !pick('keep').length;
+  };
+  $('cl-force').checked = !!(e && e.force);
+  $('cl-boxes').checked = !!(e && e.sandboxes === false);
+  $('cl-list').onchange = prev; prev();
+  if (!(await ask($('dlg-clients')))) return;
+  const s = {step: 'delete_clients', keep: pick('keep')};
+  if ($('cl-force').checked) s.force = true;
+  if ($('cl-boxes').checked) s.sandboxes = false;
+  addStep(s);
+};
+// keep one year in the time dimensions (model.time_dimensions: most leaves named after periods); other dimensions are picked by hand
+$('add-year').onclick = async () => {
+  let dims;
+  try { dims = await api('/api/years'); } catch (e) { show(e); return; }
+  const e = editing && editing.s;  // an edited step: only its dimension, its year and its choices
+  if (e) dims = dims.filter(d => d.dimension === e.dimension);
+  if (!dims.length) return toast(e ? `${e.dimension} is no time dimension: edit this step in the JSON` : 'No time dimension: most of its leaves would have to be named after periods');
+  const years = [...new Set(dims.flatMap(d => Object.keys(d.years)))].sort();
+  const now = e ? String(e.year) : String(new Date().getFullYear());
+  if (e && !years.includes(now)) years.push(now);
+  $('yr-year').innerHTML = years.map(y => `<option ${y === (years.includes(now) ? now : years[years.length - 1]) ? 'selected' : ''}>${y}</option>`).join('');
+  $('yr-force').checked = !!(e && e.force);
+  $('yr-dimonly').checked = !e || !!e.dim_only;
+  const draw = () => {
+    const y = $('yr-year').value;
+    $('yr-list').innerHTML = '<thead><tr><th></th><th>Dimension</th><th class="num">Elements</th><th class="num">of the year</th><th></th></tr></thead><tbody>' +
+      dims.map(d => `<tr><td><input type="checkbox" data-dim="${esc(d.dimension)}" ${e ? 'checked disabled' : d.years[y] ? 'checked' : 'disabled'}></td>` +
+        `<td>${esc(d.dimension)}</td><td class="num">${fmt(d.elements)}</td><td class="num">${fmt(d.years[y] || 0)}</td>` +
+        `<td class="small muted">${d.years[y] ? '' : 'nothing of this year'}</td></tr>`).join('') + '</tbody>';
+  };
+  $('yr-year').onchange = draw; draw();
+  if (!(await ask($('dlg-year')))) return;
+  for (const x of $('yr-list').querySelectorAll('input:checked')) {
+    const s = {step: 'keep_elements', dimension: x.dataset.dim, year: $('yr-year').value};
+    if ($('yr-force').checked) s.force = true;
+    if ($('yr-dimonly').checked) s.dim_only = true;
+    addStep(s);
+  }
+};
+$('rawtoggle').onclick = () => { readForm(); drawSteps(); $('raw').hidden = !$('raw').hidden; };
+$('rawapply').onclick = () => {
+  try { spec = JSON.parse($('rawtext').value); spec.steps = spec.steps || []; fillForm(); drawSteps(); persist(); show(); toast('JSON applied'); }
+  catch (e) { show(e); }
+};
+
+// ---------- 5 run ----------
+$('run').onclick = async () => {
+  show();
+  $('run').disabled = true; $('run').innerHTML = '<span class="spin"></span> building …';
+  $('result').innerHTML = ''; $('log').hidden = true;
+  const t0 = Date.now();
+  let poll;
+  try {
+    await save();
+    const steps = spec.steps.slice();
+    $('result').innerHTML = '<div class="note info" id="progress">Starting …</div>';
+    $('result').scrollIntoView({block: 'nearest'});
+    poll = setInterval(async () => {
+      let p;
+      try { p = await api('/api/progress'); } catch (e) { return; }
+      if (!p.running || !$('progress')) return;
+      const done = p.log.filter(l => /^step \d+ /.test(l)).length;
+      const secs = Math.round((Date.now() - t0) / 1000);
+      const last = p.log[p.log.length - 1] || '', now = last.startsWith('progress: ') ? ` · ${esc(last.slice(10))}` : '';
+      $('progress').innerHTML = `<b>${secs} s</b> · ` + (!p.log.some(l => l.startsWith('copied ')) ? 'copying the source …'
+        : done < steps.length ? `step ${done + 1} of ${steps.length}: ${describe(steps[done])[1]} …`
+        : 'writing tm1s.cfg and searching for residues …') + now;
+      $('log').hidden = false; $('log').textContent = p.log.filter(l => !l.startsWith('progress: ')).join('\n');
+    }, 1000);
+    const r = await api('/api/run', {replace: $('replace').checked});
+    clearInterval(poll);
+    const log = r.log.filter(l => !l.startsWith('progress: ')).join('\n');
+    $('log').hidden = false; $('log').textContent = log;
+    const res = /residues: (\d+) of (\d+)[^\n]*((?:\n  [^\n]*)*)/.exec(log), warns = [...log.matchAll(/warning: (\d+) processes or cubes name the source folder (.*): ([^:\n]*)$/gm)];
+    let html = `<div class="note good"><b>Done in ${((Date.now() - t0) / 1000).toFixed(1)} s.</b> The dev environment is in <code>${esc(spec.target)}</code>.</div>`;
+    if (res) html += +res[1] ? `<div class="note warn"><b>Residue search: ${res[1]} of ${fmt(+res[2])} removed names are still in files.</b>` +
+                               `<div class="small" style="white-space: pre-wrap; margin-top: 4px">${esc(res[3].split('\n').map(l => l.trim()).filter(Boolean).join('\n'))}</div></div>`
+                             : `<div class="note good"><b>Residue search: none of the ${fmt(+res[2])} removed names is still in a file.</b></div>`;
+    const idle = [...log.matchAll(/^step (\d+) (\w+): 0 (?:cells|files)$/gm)];
+    if (idle.length) html += `<div class="note warn"><b>${idle.length === 1 ? 'A step' : idle.length + ' steps'} changed nothing:</b> ` +
+      idle.map(m => `step ${m[1]} (${describe(steps[m[1] - 1] || {step: m[2]})[1]})`).join(', ') + '. An earlier step may have removed what it was meant for, or its filter matches no stored cell.</div>';
+    const moved = /^paths: (.*) in (\d+) places of (\d+) files$/m.exec(log);
+    if (moved) html += `<div class="note good"><b>Paths rewritten: ${moved[2]} places in ${moved[3]} files</b> (processes and cubes): <code>${esc(moved[1])}</code>.</div>`;
+    for (const warn of warns) html += `<div class="note warn"><b>${warn[1]} processes or cubes name the source's folder</b> <code>${esc(warn[2])}</code>: ${esc(warn[3])}. ` +
+                      'Do not run them in the dev environment before their paths are changed.</div>';
+    try {
+      const after = await api('/api/summary?of=target&fresh=1');
+      if (before) html += '<h3>Before → after</h3><div class="kpis three">' + kpis(before, after) + '</div>';
+    } catch (e) { /* no summary of the target */ }
+    $('result').innerHTML = html;
+    $('result').scrollIntoView({block: 'nearest'});
+    $('replace').checked = true;
+  } catch (e) { clearInterval(poll); show(e); $('result').innerHTML = `<div class="note bad">${esc(e.message)}</div>`; $('result').scrollIntoView({block: 'nearest'}); }
+  $('run').disabled = false; $('run').textContent = 'Build dev environment';
+};
+
+// ---------- compare two versions ----------
+let cmp = null, cmpTab = 'dims', cmpSel = null, dimView = 'tree';
+function view(which) {
+  $('build').hidden = which !== 'build'; $('cmp').hidden = which !== 'cmp';
+  $('v-build').classList.toggle('on', which === 'build'); $('v-cmp').classList.toggle('on', which === 'cmp');
+}
+$('v-build').onclick = () => view('build');
+$('v-cmp').onclick = () => {
+  // first visit: start from the run file's source and target
+  if (!$('cmp-a').value && !$('cmp-b').value) { $('cmp-a').value = spec.source || ''; $('cmp-b').value = spec.target || ''; }
+  view('cmp');
+};
+$('cmp-a').value = localStorage.getItem('cmp-a') || '';
+$('cmp-b').value = localStorage.getItem('cmp-b') || '';
+$('cmp-fill').onclick = () => { $('cmp-a').value = spec.source || ''; $('cmp-b').value = spec.target || ''; };
+$('cmp-go').onclick = async () => {
+  const a = $('cmp-a').value.trim(), b = $('cmp-b').value.trim();
+  localStorage.setItem('cmp-a', a); localStorage.setItem('cmp-b', b);
+  const btn = $('cmp-go'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Comparing …';
+  const t0 = Date.now();
+  $('cmp-progress').hidden = false; $('cmp-progress').innerHTML = '<b>0 s</b> · starting …';
+  const poll = setInterval(async () => {
+    let p;
+    try { p = await api('/api/progress'); } catch (e) { return; }
+    if (!p.running || !p.log.length) return;
+    $('cmp-progress').innerHTML = `<b>${Math.round((Date.now() - t0) / 1000)} s</b> · ${esc(p.log[p.log.length - 1])}`;
+  }, 1000);
+  let ok = false, stopped = false;
+  stopButton(true);
+  try {
+    show(null);
+    const r = await api('/api/compare', {a, b});
+    if (r.cancelled) stopped = true; else { cmp = r; cmpSel = null; drawCmp(); ok = true; }
+  }
+  catch (e) { show(e); }
+  finally {
+    clearInterval(poll); btn.disabled = false; btn.textContent = 'Compare'; stopButton(false);
+    $('cmp-progress').hidden = !ok && !stopped;
+    const s = ((Date.now() - t0) / 1000).toFixed(1);
+    if (ok) $('cmp-progress').innerHTML = `<b>Done in ${s} s.</b>`;
+    if (stopped) $('cmp-progress').innerHTML = `<b>Stopped after ${s} s.</b> Nothing was changed; the result shown below, if any, is from before.`;
+  }
+};
+function stopButton(on) { $('cmp-stop').hidden = !on; $('cmp-stop').disabled = false; $('cmp-stop').textContent = 'Stop'; }
+$('cmp-stop').onclick = async () => {
+  $('cmp-stop').disabled = true; $('cmp-stop').textContent = 'Stopping …';
+  try { await api('/api/cancel', {}); } catch (e) { show(e); }
+};
+(async () => {  // a comparison started before this page was loaded (reload, other tab): offer Stop until it ends
+  let p;
+  try { p = await api('/api/progress'); } catch (e) { return; }
+  if (!p.comparing) return;
+  stopButton(true); $('cmp-progress').hidden = false;
+  const poll = setInterval(async () => {
+    try { p = await api('/api/progress'); } catch (e) { return; }
+    $('cmp-progress').innerHTML = p.comparing ? `A comparison started earlier is running · ${esc(p.log[p.log.length - 1] || '')}` : 'The earlier comparison ended. Start it again to see its result here.';
+    if (!p.comparing) { clearInterval(poll); stopButton(false); }
+  }, 1000);
+})();
+$('cmp-ctl').onchange = () => drawCmp();
+$('cmp-q').oninput = () => { cmpSel = null; drawCmp(); };
+$('cmp-detail').onclick = e => { const v = e.target.dataset.dv; if (v) { dimView = v; drawCmp(); } };
+for (const t of $('cmp-tabs').querySelectorAll('button')) t.onclick = () => {
+  cmpTab = t.dataset.ct; cmpSel = null;
+  for (const u of $('cmp-tabs').querySelectorAll('button')) u.classList.toggle('on', u === t);
+  drawCmp();
+};
+const ctl = n => !n.startsWith('}');
+function shown(name, ...more) {  // more: cube, dimension or owner of a view or subset, found by the search too
+  const q = $('cmp-q').value.trim().toLowerCase();
+  return ($('cmp-ctl').checked || [name, ...more].every(n => !n || ctl(n))) && (!q || [name, ...more].some(n => n && n.toLowerCase().includes(q)));
+}
+const TEXT_TABS = ['rule', 'process', 'chore', 'view', 'subset', 'other'];
+const st = s => `<span class="st st-${['added', 'removed', 'changed', 'cells'].includes(s) ? s : 'other'}">${esc(s === 'cells' ? 'changed' : s)}</span>`;
+const n0 = v => v === undefined || v === null ? '' : fmt(v);
+const val = v => v === null || v === undefined ? '<span class="muted">–</span>' : typeof v === 'number' ? fmt(v) : esc(v);
+
+function drawCmp() {
+  if (!cmp) return;
+  $('cmp-out').hidden = false;
+  const vis = list => list.filter(x => shown(x.name || x.path, x.cube, x.dimension, x.owner));
+  const dims = vis(cmp.dimensions), cubes = vis(cmp.cubes), texts = vis(cmp.texts);
+  const byKind = Object.fromEntries(TEXT_TABS.map(k => [k, texts.filter(t => (t.kind || 'other') === k)]));
+  for (const b of $('cmp-tabs').querySelectorAll('button')) {  // counts in the tab labels: where to look at a glance
+    const n = {dims: dims.length, cubes: cubes.length, ...Object.fromEntries(TEXT_TABS.map(k => [k, byKind[k].length]))}[b.dataset.ct];
+    b.textContent = b.textContent.replace(/ \(\d+\)$/, '') + (n ? ` (${n})` : '');
+  }
+  const f = cmp.files, sum = k => cubes.reduce((t, c) => t + (c[k] || 0), 0);
+  $('cmp-kpis').innerHTML = [
+    [f.changed.length, 'files changed'], [f.added.length, 'files only in B'], [f.removed.length, 'files only in A'], [f.same, 'files equal'],
+    [dims.length, 'dimensions differ'], [cubes.length, 'cubes differ'], [sum('added'), 'cells only in B'], [sum('removed'), 'cells only in A'],
+    [sum('changed'), 'cells changed'], [texts.length, 'text files changed'],
+  ].map(([v, l]) => `<div class="kpi"><b>${fmt(v)}</b><span>${l}</span></div>`).join('');
+  let head, rows;
+  if (cmpTab === 'dims') {
+    head = '<th>Dimension or hierarchy</th><th>Status</th><th class="num">Elements A</th><th class="num">B</th><th class="num">only B</th><th class="num">only A</th><th class="num">type</th><th class="num">moved</th><th class="num">weight</th>';
+    rows = dims.map((d, i) => `<tr data-i="${i}"><td>${esc(d.name)}</td><td>${st(d.status)}</td><td class="num">${n0(d.elements_a)}</td><td class="num">${n0(d.elements_b)}</td>` +
+      `<td class="num">${n0(d.added)}</td><td class="num">${n0(d.removed)}</td><td class="num">${n0(d.retyped)}</td><td class="num">${n0(d.moved)}</td><td class="num">${n0(d.reweighted)}</td></tr>`);
+  } else if (cmpTab === 'cubes') {
+    head = '<th>Cube</th><th>Status</th><th class="num">Cells A</th><th class="num">B</th><th class="num">only B</th><th class="num">only A</th><th class="num">changed</th>';
+    rows = cubes.map((c, i) => `<tr data-i="${i}"><td>${esc(c.name)}</td><td>${st(c.status)}</td><td class="num">${n0(c.cells_a)}</td><td class="num">${n0(c.cells_b)}</td>` +
+      `<td class="num">${n0(c.added)}</td><td class="num">${n0(c.removed)}</td><td class="num">${n0(c.changed)}</td></tr>`);
+  } else if (TEXT_TABS.includes(cmpTab)) {
+    const what = t => `<td class="small">${esc((t.summary || []).join('; '))}</td>`, lines = t => `<td class="num">${fmt(t.plus)}</td><td class="num">${fmt(t.minus)}</td>`;
+    const own = t => `<td>${t.owner ? esc(t.owner) : '<span class="muted">public</span>'}</td>`;
+    [head, rows] = {
+      rule: ['<th>Rule of cube</th><th>Status</th><th class="num">lines added</th><th class="num">lines removed</th>', t => `<td>${esc(t.name)}</td><td>${st(t.status)}</td>${lines(t)}`],
+      process: ['<th>Process</th><th>Status</th><th>Changed sections</th><th class="num">lines added</th><th class="num">lines removed</th>', t => `<td>${esc(t.name)}</td><td>${st(t.status)}</td>${what(t)}${lines(t)}`],
+      chore: ['<th>Chore</th><th>Status</th><th>What changed</th>', t => `<td>${esc(t.name)}</td><td>${st(t.status)}</td>${what(t)}`],
+      view: ['<th>Cube</th><th>View</th><th>Private to</th><th>Status</th><th>What changed</th>', t => `<td>${esc(t.cube || '')}</td><td>${esc(t.name)}</td>${own(t)}<td>${st(t.status)}</td>${what(t)}`],
+      subset: ['<th>Dimension</th><th>Subset</th><th>Private to</th><th>Status</th><th>What changed</th>', t => `<td>${esc(t.dimension || '')}</td><td>${esc(t.name)}</td>${own(t)}<td>${st(t.status)}</td>${what(t)}`],
+      other: ['<th>File</th><th>Status</th><th class="num">lines added</th><th class="num">lines removed</th>', t => `<td>${esc(t.path)}</td><td>${st(t.status)}</td>${lines(t)}`],
+    }[cmpTab].map((x, j) => j ? byKind[cmpTab].map((t, i) => `<tr data-i="${i}">${x(t)}</tr>`) : x);
+  } else {
+    const all = [...f.added.map(p => [p, 'added']), ...f.removed.map(p => [p, 'removed']), ...f.changed.map(p => [p, 'changed'])].filter(([p]) => shown(p)).sort();
+    head = '<th>File</th><th>Status</th>';
+    rows = all.map(([p, s]) => `<tr><td>${esc(p)}</td><td>${st(s)}</td></tr>`);
+  }
+  $('cmp-table').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${rows.join('') || '<tr><td class="muted">no differences</td></tr>'}</tbody>`;
+  const list = {dims, cubes, ...byKind}[cmpTab];
+  for (const tr of $('cmp-table').querySelectorAll('tr[data-i]')) {
+    if (+tr.dataset.i === cmpSel) tr.classList.add('sel');
+    tr.onclick = () => { cmpSel = +tr.dataset.i; drawCmp(); };
+  }
+  $('cmp-detail').innerHTML = list && cmpSel !== null && list[cmpSel] ? detail(list[cmpSel]) : '';
+}
+
+const KIND = {new: ['added', 'new'], deleted: ['removed', 'deleted'], type: ['other', 'type'], moved: ['changed', 'moved'], weight: ['changed', 'weight']};
+const typ = t => t ? t.toUpperCase() : '';
+const par = (l, cls) => l.map(([p, w]) => `<span class="${cls}">${esc(p)}${w === 1 ? '' : ` (${fmt(w)})`}</span>`).join(', ');
+const delta = (a, b) => typeof a === 'number' && typeof b === 'number' && b !== a
+  ? `<span class="${b < a ? 'neg' : 'pos'}">${b > a ? '+' : ''}${fmt(+(b - a).toFixed(6))}</span>` : '';
+const pct = (a, b) => {
+  if (typeof a !== 'number' || typeof b !== 'number' || !a || b === a) return '';
+  const p = (b - a) / Math.abs(a) * 100;  // small changes keep two significant digits instead of showing 0.00
+  return `${p > 0 ? '+' : ''}${Math.abs(p) >= 0.01 ? p.toFixed(2) : p.toPrecision(2)} %`;
+};
+
+function treeLines(ns, depth) {  // changed branches as in the subset editor: indented, colours as in the list
+  return ns.map(t => {
+    const cls = t.state === 'deleted' || t.link === 'gone' ? 'lost' : t.state === 'new' || t.link === 'came' ? 'won' : t.children.length ? 'muted' : '';
+    const what = t.state === 'new' ? 'new' : t.state === 'deleted' ? 'deleted' : t.link === 'came' ? 'added here' : t.link === 'gone' ? 'removed here' : t.link === 'weight' ? 'weight' : '';
+    const w = t.link === 'weight' ? `${fmt(t.weight[0])} → <b>${fmt(t.weight[1])}</b>` : t.weight !== 1 ? fmt(t.weight) : '';
+    return `<tr><td style="padding-left: ${8 + depth * 20}px"><span style="display: inline-block; width: 1.2em" class="muted">${t.children.length ? '▾' : ''}</span><span class="${cls}">${esc(t.name)}</span></td>` +
+      `<td>${what ? `<span class="st st-${what === 'new' || what === 'added here' ? 'added' : what === 'weight' ? 'changed' : 'removed'}">${what}</span>` : ''}</td><td class="num">${w}</td></tr>` + treeLines(t.children, depth + 1);
+  }).join('');
+}
+
+function dimDetail(x) {
+  const parts = [[x.added, 'new'], [x.removed, 'deleted'], [x.moved, 'moved'], [x.reweighted, 'weight changed'], [x.retyped, 'type changed']]
+    .filter(([v]) => v).map(([v, l]) => `<b>${fmt(v)}</b> ${l}`);
+  const cut = [[x.added, 'new'], [x.removed, 'deleted'], [x.retyped, 'type'], [x.moved, 'moved'], [x.reweighted, 'weight']]
+    .filter(([v, k]) => v > x.rows.filter(r => r.kind === k).length).map(([v, k]) => `${k}: first ${fmt(x.rows.filter(r => r.kind === k).length)} of ${fmt(v)}`);
+  const resort = x.resorted ? `<div class="note info">In ${fmt(x.resorted)} consolidation${x.resorted > 1 ? 's' : ''} only the order of the children changed.</div>` : '';
+  if (!x.rows.length) return `<h3>${esc(x.name)}</h3>` + (resort || '<div class="note info">Same elements, types, parents and weights: only the order or the file layout differs.</div>');
+  const pick = ['tree', 'list'].map(v => v === dimView ? `<b>${v === 'tree' ? 'Tree' : 'List'}</b>` : `<button type="button" class="link" data-dv="${v}">${v === 'tree' ? 'Tree' : 'List'}</button>`).join(' · ');
+  const head = `<h3>${esc(x.name)}</h3><div class="summary">${parts.join(' · ')} <span style="float: right">${pick}</span></div>${resort}`;
+  if (dimView === 'tree') return head + `<div class="scroll" style="max-height: 60vh"><table id="cmp-tree"><thead><tr><th>Changed branches, A and B merged</th><th>Change</th><th class="num">Weight</th></tr></thead><tbody>` +
+    treeLines(x.tree, 0) + '</tbody></table></div>' + (cut.length ? `<div class="muted">${esc(cut.join(' · '))}</div>` : '');
+  return head +
+    `<div class="scroll"><table><thead><tr><th>Change</th><th>Element</th><th>Type</th><th>Parents only in A</th><th>Parents only in B</th><th>Weight A → B</th></tr></thead><tbody>` +
+    x.rows.map(r => `<tr><td><span class="st st-${KIND[r.kind][0]}">${KIND[r.kind][1]}</span></td><td class="hit">${esc(r.element)}</td>` +
+      `<td>${r.type_a && r.type_b && r.type_a !== r.type_b ? `${typ(r.type_a)} → ${typ(r.type_b)}` : typ(r.type_b || r.type_a)}</td>` +
+      `<td>${par(r.gone, 'lost')}</td><td>${par(r.came, 'won')}</td>` +
+      `<td>${r.weight.map(([p, a, b]) => `${esc(p)}: ${fmt(a)} → <b>${fmt(b)}</b>`).join('<br>')}</td></tr>`).join('') +
+    '</tbody></table></div>' + (cut.length ? `<div class="muted">${esc(cut.join(' · '))}</div>` : '');
+}
+
+function cubeDetail(x, moved) {
+  const parts = [[x.changed, 'cells changed'], [x.removed, 'cells only in A'], [x.added, 'cells only in B']].filter(([v]) => v).map(([v, l]) => `<b>${fmt(v)}</b> ${l}`);
+  const totals = x.totals.length ? `<h3>Totals by ${esc(x.measure)} (stored cells, text cells left out)</h3><div class="scroll"><table><thead><tr><th>${esc(x.measure)}</th><th class="num">A</th><th class="num">B</th><th class="num">B − A</th><th class="num">%</th></tr></thead><tbody>` +
+    x.totals.map(([n, a, b]) => `<tr><td${a !== b ? ' class="hit"' : ''}>${esc(n)}</td><td class="num">${val(a)}</td><td class="num">${val(b)}</td><td class="num">${delta(a, b)}</td><td class="num">${pct(a, b)}</td></tr>`).join('') +
+    '</tbody></table></div>' : '';
+  const where = `<h3>Where the differences are</h3><div class="scroll"><table><thead><tr><th>Dimension</th><th class="num">Elements hit</th><th>Most differing cells</th></tr></thead><tbody>` +
+    x.where.map(w => `<tr><td>${esc(w.dimension)}</td><td class="num">${fmt(w.elements)} of ${fmt(w.of)}</td><td class="names">${w.top.map(([n, c]) => `${esc(n)} <span class="muted">${fmt(c)}</span>`).join(', ')}${w.elements > w.top.length ? ' …' : ''}</td></tr>`).join('') +
+    '</tbody></table></div>';
+  const d = x.dimensions_a.map(n => `<th>${esc(n)}</th>`).join('');
+  return moved + `<h3>${esc(x.name)}</h3><div class="summary">${parts.join(' · ')}${x.passes ? ` · elements reordered, matched in ${fmt(x.passes)} slice${x.passes > 1 ? 's' : ''}` : ''}</div>` + totals + where +
+    `<h3>Example cells, up to 50 per kind</h3><div class="scroll"><table><thead><tr><th>Kind</th>${d}<th class="num">A</th><th class="num">B</th><th class="num">B − A</th></tr></thead><tbody>` +
+    x.examples.map(e => `<tr><td>${st(e.kind === 'added' ? 'added' : e.kind === 'removed' ? 'removed' : 'changed')}</td>${e.cell.map(c => `<td>${esc(c)}</td>`).join('')}` +
+      `<td class="num">${val(e.a)}</td><td class="num">${val(e.b)}</td><td class="num">${delta(e.a, e.b)}</td></tr>`).join('') + '</tbody></table></div>';
+}
+
+function detail(x) {
+  if (cmpTab === 'dims') {
+    if (x.status !== 'changed') return `<div class="note info"><b>${esc(x.name)}</b> exists only in version ${x.status === 'added' ? 'B' : 'A'}.</div>`;
+    return dimDetail(x);
+  }
+  if (cmpTab === 'cubes') {
+    if (x.status === 'added' || x.status === 'removed') return `<div class="note info"><b>${esc(x.name)}</b> exists only in version ${x.status === 'added' ? 'B' : 'A'}.</div>`;
+    if (x.status !== 'cells') return `<div class="note warn"><b>${esc(x.name)}: ${esc(x.status)}.</b> Only the cell counts are compared.` +
+      (x.dimensions_a.join() !== x.dimensions_b.join() ? `<br>A: ${esc(x.dimensions_a.join(', '))}<br>B: ${esc(x.dimensions_b.join(', '))}` : '') + '</div>';
+    const moved = x.reordered ? `<div class="note info">Version B stores the dimensions in another order (reordered in TM1): ${esc(x.dimensions_b.join(', '))}. Cells are matched by element names, examples list A's order.</div>` : '';
+    if (!x.examples.length) return moved + `<div class="note info"><b>${esc(x.name)}:</b> same cells and values, only the file differs (element tables or order).</div>`;
+    return cubeDetail(x, moved);
+  }
+  return textDetail(x);
+}
+
+const diffPre = (d, cut) => `<pre style="max-height: 480px">${d.map(l => `<span class="${l.startsWith('@@') ? 'd-hunk' : l.startsWith('+') ? 'd-add' : l.startsWith('-') ? 'd-del' : ''}">${esc(l)}</span>`).join('\n')}${cut ? '\n… cut, more lines differ' : ''}</pre>`;
+const raw = x => x.diff.length ? `<details><summary class="small muted">Lines of the file</summary>${diffPre(x.diff, x.cut)}</details>` : '';
+
+function textDetail(x) {  // in the terms of the object: sections of a process, fields of a chore, lists of a view
+  const title = `<h3>${esc(x.kind === 'view' ? `${x.cube} · ${x.name}` : x.kind === 'subset' ? `${x.dimension} · ${x.name}` : x.kind === 'other' ? x.path : x.name)}${x.owner ? ` · private to ${esc(x.owner)}` : ''}</h3>`;
+  if (x.status !== 'changed') return title + `<div class="note info">Exists only in version ${x.status === 'added' ? 'B' : 'A'}.</div>`;
+  const d = x.detail || {};
+  if (x.kind === 'process') return title + d.sections.map(p => `<h3>${esc(p.section)}</h3>${diffPre(p.diff, false)}`).join('');
+  if (x.kind === 'chore') return title + (d.fields.length ? `<table><thead><tr><th>Field</th><th>A</th><th>B</th></tr></thead><tbody>${d.fields.map(([n, a, b]) => `<tr><td>${esc(n)}</td><td>${val(a)}</td><td><b>${val(b)}</b></td></tr>`).join('')}</tbody></table>` : '<div class="note info">Only settings this view does not name changed; see the lines below.</div>') + raw(x);
+  if (x.kind === 'view' || x.kind === 'subset') {
+    if (!d.lists.length) return title + '<div class="note info">Same elements, MDX and titles: only layout or settings changed; see the lines below.</div>' + raw(x);
+    const list = (l, n, cls) => l.length ? `<span class="names">${l.map(e => `<span class="${cls}">${esc(e)}</span>`).join(', ')}${n > l.length ? ` … (${fmt(n)})` : ''}</span>` : '';
+    return title + `<div class="scroll"><table><thead><tr><th>Dimension</th><th>Title A → B</th><th>Elements only in A</th><th>Elements only in B</th></tr></thead><tbody>` +
+      d.lists.map(r => `<tr><td>${esc(r.dimension || '(MDX view)')}</td><td>${r.title ? `${esc(r.title[0] || '–')} → <b>${esc(r.title[1] || '–')}</b>` : ''}</td><td>${list(r.gone, r.gone_n, 'lost')}</td><td>${list(r.came, r.came_n, 'won')}</td></tr>` +
+        (r.mdx ? `<tr><td></td><td colspan="3"><div class="small muted">MDX in A</div><pre>${esc(r.mdx[0] || '–')}</pre><div class="small muted">MDX in B</div><pre>${esc(r.mdx[1] || '–')}</pre></td></tr>` : '')).join('') +
+      '</tbody></table></div>' + raw(x);
+  }
+  return title + diffPre(x.diff, x.cut);
+}
+
+(async () => {
+  try {
+    const r = await api('/api/spec');
+    spec = Object.assign({source: '', target: '', steps: []}, r.spec);
+    $('path').textContent = r.path.split('/').pop(); $('path').title = r.path;
+    fillForm(); drawSteps(); refreshChecks();
+    if (spec.source && spec.target) setup(true);
+    if (spec.source) loadSummary(false);
+    const last = await api('/api/compare/last');  // a comparison finished earlier on this server
+    if (last.files && !cmp) { cmp = last; $('cmp-a').value = last.a; $('cmp-b').value = last.b; drawCmp(); }
+  } catch (e) { show(e); }
+})();
+</script>
+</body>
+</html>

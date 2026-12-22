@@ -1,0 +1,34 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      # only the synthetic model of tests/fixture.py: no real TM1 files belong here
+      - name: Round trip on the synthetic model
+        run: |
+          python3 tests/fixture.py out/demo
+          prlimit --as=2000000000 python3 tests/roundtrip.py out/demo/data
+      - name: Run file check and run
+        run: |
+          prlimit --as=2000000000 python3 -m tm1files examples/demo.json --check
+          prlimit --as=2000000000 python3 -m tm1files examples/demo.json
+      - run: prlimit --as=2000000000 python3 tests/edit.py
+      - run: prlimit --as=2000000000 python3 tests/compare_check.py
+      - run: prlimit --as=2000000000 python3 tests/gui_check.py
+      - name: Browser check
+        run: |
+          pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/ui_check.py

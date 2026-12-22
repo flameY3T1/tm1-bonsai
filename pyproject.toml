@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tm1-bonsai"
+version = "0.1.0a1"
+description = "Turns a copy of a TM1 / Planning Analytics v11 production model into a smaller, anonymized development model, offline on its files."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "tm1files/SpaceGrotesk-OFL.txt"]
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+
+[tool.setuptools]
+packages = ["tm1files"]
+
+[tool.setuptools.package-data]
+tm1files = ["gui.html", "SpaceGrotesk-Bold.woff"]

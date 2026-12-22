@@ -1,0 +1,68 @@
+{
+ "source": "../out/demo/data",
+ "target": "../out/demo_dev/data",
+ "steps": [
+  {
+   "step": "delete_elements",
+   "dimension": "Customer",
+   "match": "C_AT_.*"
+  },
+  {
+   "step": "delete_cells",
+   "cube": "Sales",
+   "where": {
+    "Period": [
+     "Y2024"
+    ]
+   }
+  },
+  {
+   "step": "delete_cells",
+   "cube": "Terms"
+  },
+  {
+   "step": "anonymize_elements",
+   "dimension": "Customer",
+   "match": "C_.*",
+   "pattern": "CUSTOMER_{n:04d}",
+   "seed": "demo"
+  },
+  {
+   "step": "anonymize_elements",
+   "dimension": "Staff",
+   "match": "ST_.*",
+   "pattern": "STAFF_{n:04d}",
+   "attributes": {
+    "Name": "Staff {n}"
+   }
+  },
+  {
+   "step": "delete_clients",
+   "keep": [
+    "Admin"
+   ]
+  },
+  {
+   "step": "anonymize_attribute",
+   "dimension": "CostCenter",
+   "attribute": "Manager",
+   "pattern": "Person {n}"
+  },
+  {
+   "step": "randomize_cube",
+   "cube": "Sales",
+   "seed": "demo",
+   "spread": 0.3
+  }
+ ],
+ "cfg": {
+  "ServerName": "demo_dev",
+  "PortNumber": 12011,
+  "HTTPPortNumber": 8026,
+  "DataBaseDirectory": "C:\\TM1\\demo_dev\\data",
+  "LoggingDirectory": "C:\\TM1\\demo_dev\\logs",
+  "AuditLogOn": "F",
+  "PerformanceMonitorOn": "F"
+ },
+ "rewrite_paths": true
+}

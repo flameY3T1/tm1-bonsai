@@ -1,0 +1,20 @@
+prod-copy/
+__pycache__/
+.serena/
+out/
+examples/*.local.json
+run.json
+docs/bihints-feedback.md
+internal/
+dist/
+build/
+*.egg-info/
+.venv/
+# files of a real TM1 model never belong in Git; tests build theirs in temporary folders
+*.cub
+*.dim
+*.feeders
+*.RUX
+*.pro
+*.cho
+tm1s.cfg
